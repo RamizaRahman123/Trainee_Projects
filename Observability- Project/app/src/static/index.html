@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order API Console</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --border: #dfe3ea;
+    --accent: #2f6fde; --ok: #1f8a4c; --warn: #b7791f; --err: #c53030; --code: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111318; --panel: #1a1d24; --text: #e4e7ee; --muted: #9aa3b5; --border: #2b303b;
+      --accent: #6e9fff; --ok: #4cc38a; --warn: #e3b341; --err: #f47067; --code: #232833;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+           padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  header h1 { font-size: 20px; margin: 0; }
+  header nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px;
+         display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+  section h2 { font-size: 15px; margin: 0 0 12px; color: var(--muted); font-weight: 600;
+               text-transform: uppercase; letter-spacing: .04em; }
+  .span-12 { grid-column: span 12; } .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; }
+  @media (max-width: 860px) { .span-7, .span-5 { grid-column: span 12; } }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+           font-size: 13px; font-weight: 600; border: 1px solid var(--border); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .up .dot { background: var(--ok); } .down .dot { background: var(--err); }
+  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .stat { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .stat .label { font-size: 12px; color: var(--muted); }
+  .stat .value { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
+  form { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  input, select { font: inherit; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+                  background: var(--bg); color: var(--text); width: 100%; }
+  .full { grid-column: span 2; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+           border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--err); border-color: var(--err); }
+  button:disabled { opacity: .55; cursor: progress; }
+  pre { background: var(--code); border-radius: 6px; padding: 10px 12px; margin: 12px 0 0;
+        font-size: 13px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; min-height: 44px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .log { list-style: none; margin: 0; padding: 0; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+         max-height: 260px; overflow-y: auto; }
+  .log li { padding: 3px 0; border-bottom: 1px dashed var(--border); }
+  .muted { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Order API Console</h1>
+  <span id="health" class="badge"><span class="dot"></span><span>checking…</span></span>
+  <nav>
+    <a id="lnk-grafana" href="#" target="_blank" rel="noopener">Grafana</a>
+    <a id="lnk-prom" href="#" target="_blank" rel="noopener">Prometheus</a>
+    <a id="lnk-mail" href="#" target="_blank" rel="noopener">Alert inbox</a>
+    <a href="/metrics" target="_blank">/metrics</a>
+  </nav>
+</header>
+
+<main>
+  <section class="span-12">
+    <h2>Live metrics <span class="muted" style="text-transform:none;letter-spacing:0">(from /metrics; updates every 3 s; reset when the app restarts)</span></h2>
+    <div class="stats">
+      <div class="stat"><div class="label">Orders created</div><div class="value ok" id="s-created">–</div></div>
+      <div class="stat"><div class="label">Order value (USD)</div><div class="value" id="s-value">–</div></div>
+      <div class="stat"><div class="label">Failed: validation (400)</div><div class="value warn" id="s-val">–</div></div>
+      <div class="stat"><div class="label">Failed: internal (500)</div><div class="value err" id="s-int">–</div></div>
+      <div class="stat"><div class="label">HTTP requests total</div><div class="value" id="s-req">–</div></div>
+      <div class="stat"><div class="label">Avg latency POST /api/orders</div><div class="value" id="s-lat">–</div></div>
+    </div>
+  </section>
+
+  <section class="span-7">
+    <h2>Place an order</h2>
+    <form id="order-form">
+      <label class="full">API path (POST)
+        <input name="path" id="api-path" value="/api/orders" required maxlength="80" spellcheck="false"
+               style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace">
+        <span class="muted">Correct: <code>/api/orders</code>. Type a wrong one, e.g. <code>/api/order</code>, to get HTTP 404 and fire the
+          <b>OrderApiWrongEndpoint</b> alert. Change it back to <code>/api/orders</code> to resolve it.</span>
+      </label>
+      <label>Item <input name="item" value="novel" required maxlength="64"></label>
+      <label>Category
+        <select name="category">
+          <option>books</option><option>electronics</option><option>grocery</option><option>clothing</option>
+        </select>
+      </label>
+      <label>Quantity <input name="quantity" type="number" value="1" min="1" max="1000"></label>
+      <label>Price (USD) <input name="price" type="number" value="12.50" min="0" step="0.01"></label>
+      <div class="buttons full">
+        <button class="primary" type="submit">Place order</button>
+      </div>
+    </form>
+
+    <h2 style="margin-top:18px">Test scenarios</h2>
+    <div class="buttons">
+      <button data-scenario="burst">Send 50 orders (burst)</button>
+      <button data-scenario="slow">Slow order (+400 ms)</button>
+      <button data-scenario="invalid">Invalid order (400)</button>
+      <button data-scenario="fail" class="danger">Simulated failure (500)</button>
+      <button data-scenario="fail10" class="danger">10 failures</button>
+    </div>
+    <pre id="response">Responses appear here.</pre>
+  </section>
+
+  <section class="span-5">
+    <h2>Activity</h2>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <section class="span-12">
+    <h2>Recent orders <span class="muted" id="count" style="text-transform:none;letter-spacing:0"></span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Created (UTC)</th><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+        <tbody id="orders"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const host = location.hostname || "localhost";
+  $("lnk-grafana").href = `http://${host}:3000/d/ubuntu-order-api`;
+  $("lnk-prom").href = `http://${host}:9090/targets`;
+  $("lnk-mail").href = `http://${host}:8025/`;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n, d = 0) => Number(n).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  function log(status, text) {
+    const cls = status >= 500 || status === 0 ? "err" : status >= 400 ? "warn" : "ok";
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="muted">${new Date().toLocaleTimeString()}</span> <b class="${cls}">${status || "ERR"}</b> ${esc(text)}`;
+    $("log").prepend(li);
+    while ($("log").children.length > 100) $("log").lastChild.remove();
+  }
+
+  async function postOrder(body, headers = {}, query = "", path = "/api/orders") {
+    try {
+      const r = await fetch(path + query, {
+        method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
+      });
+      const data = await r.json().catch(() => ({}));
+      return { status: r.status, data };
+    } catch (e) {
+      return { status: 0, data: { error: String(e) } };
+    }
+  }
+
+  function formOrder() {
+    const f = new FormData($("order-form"));
+    return { item: f.get("item"), category: f.get("category"),
+             quantity: parseInt(f.get("quantity"), 10), price: parseFloat(f.get("price")) };
+  }
+
+  function show(res) { $("response").textContent = `HTTP ${res.status}\n` + JSON.stringify(res.data, null, 2); }
+
+  $("order-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let path = ($("api-path").value || "").trim();
+    if (!path.startsWith("/")) path = "/" + path;
+    const res = await postOrder(formOrder(), {}, "", path);
+    show(res);
+    log(res.status, res.status === 201 ? `POST ${path} → order ${res.data.id} created`
+                                       : `POST ${path} → ${res.data.error || "failed"}`);
+    refresh();
+  });
+
+  const items = { books: ["novel", "atlas"], electronics: ["charger", "keyboard"], grocery: ["coffee", "tea"], clothing: ["jacket", "socks"] };
+  const randomOrder = () => {
+    const cats = Object.keys(items), c = cats[Math.floor(Math.random() * cats.length)];
+    return { item: items[c][Math.floor(Math.random() * 2)], category: c,
+             quantity: 1 + Math.floor(Math.random() * 5), price: +(2 + Math.random() * 100).toFixed(2) };
+  };
+
+  document.querySelectorAll("[data-scenario]").forEach((btn) => btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    const s = btn.dataset.scenario;
+    try {
+      if (s === "burst") {
+        const results = await Promise.all(Array.from({ length: 50 }, () => postOrder(randomOrder())));
+        const counts = results.reduce((a, r) => (a[r.status] = (a[r.status] || 0) + 1, a), {});
+        $("response").textContent = "Burst of 50 orders → status counts:\n" + JSON.stringify(counts, null, 2);
+        log(201, `burst: ${JSON.stringify(counts)}`);
+      } else if (s === "slow") {
+        const t = performance.now();
+        const res = await postOrder(formOrder(), { "X-Simulate-Delay-Ms": "400" });
+        show(res); log(res.status, `slow order took ${Math.round(performance.now() - t)} ms`);
+      } else if (s === "invalid") {
+        const res = await postOrder({ item: "", quantity: 0 });
+        show(res); log(res.status, "invalid order rejected (validation)");
+      } else if (s === "fail" || s === "fail10") {
+        const n = s === "fail" ? 1 : 10;
+        let res;
+        for (let i = 0; i < n; i++) res = await postOrder(formOrder(), { "X-Simulate-Failure": "true" });
+        show(res); log(res.status, `${n} simulated failure${n > 1 ? "s" : ""} (HTTP 500)`);
+      }
+    } finally {
+      btn.disabled = false;
+      refresh();
+    }
+  }));
+
+  // --- Prometheus text-format parsing (just enough for our own counters) ---
+  function parseMetrics(text) {
+    const out = [];
+    for (const line of text.split("\n")) {
+      if (!line || line[0] === "#") continue;
+      const m = line.match(/^([a-zA-Z_:][\w:]*)(\{([^}]*)\})?\s+(\S+)/);
+      if (!m) continue;
+      const labels = {};
+      (m[3] || "").replace(/(\w+)="((?:[^"\\]|\\.)*)"/g, (_, k, v) => (labels[k] = v));
+      out.push({ name: m[1], labels, value: parseFloat(m[4]) });
+    }
+    return out;
+  }
+  const sum = (ms, name, pred = () => true) =>
+    ms.filter((s) => s.name === name && pred(s.labels)).reduce((a, s) => a + s.value, 0);
+
+  async function refreshMetrics() {
+    const ms = parseMetrics(await (await fetch("/metrics")).text());
+    $("s-created").textContent = fmt(sum(ms, "orders_created_total"));
+    $("s-value").textContent = "$" + fmt(sum(ms, "orders_value_usd_total"), 2);
+    $("s-val").textContent = fmt(sum(ms, "orders_failed_total", (l) => l.reason === "validation"));
+    $("s-int").textContent = fmt(sum(ms, "orders_failed_total", (l) => l.reason === "internal_error"));
+    $("s-req").textContent = fmt(sum(ms, "http_requests_total"));
+    const isPost = (l) => l.endpoint === "/api/orders" && l.method === "POST";
+    const c = sum(ms, "http_request_duration_seconds_count", isPost);
+    const t = sum(ms, "http_request_duration_seconds_sum", isPost);
+    $("s-lat").textContent = c ? fmt((t / c) * 1000, 1) + " ms" : "–";
+  }
+
+  async function refreshOrders() {
+    const data = await (await fetch("/api/orders")).json();
+    $("count").textContent = `(last ${data.count}, newest first; includes orders from the MicroK8s workers)`;
+    $("orders").innerHTML = data.orders.slice(0, 25).map((o) => `<tr>
+      <td><code>${esc(o.id)}</code></td><td>${esc(o.created_at.replace("T", " ").replace("Z", ""))}</td>
+      <td>${esc(o.item)}</td><td>${esc(o.category)}</td><td>${o.quantity}</td>
+      <td>$${fmt(o.price, 2)}</td><td>$${fmt(o.price * o.quantity, 2)}</td></tr>`).join("")
+      || `<tr><td colspan="7" class="muted">No orders yet.</td></tr>`;
+  }
+
+  async function refreshHealth() {
+    const el = $("health");
+    try {
+      const r = await fetch("/health", { cache: "no-store" });
+      const d = await r.json();
+      el.className = "badge up"; el.lastChild.textContent = `UP · v${d.version}`;
+    } catch {
+      el.className = "badge down"; el.lastChild.textContent = "DOWN";
+    }
+  }
+
+  async function refresh() {
+    await Promise.allSettled([refreshHealth(), refreshMetrics(), refreshOrders()]);
+  }
+  refresh();
+  setInterval(refresh, 3000);
+})();
+</script>
+</body>
+</html>

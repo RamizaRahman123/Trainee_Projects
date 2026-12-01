@@ -1,0 +1,20 @@
+# secrets / local config
+.env
+*.env
+.env.*
+!.env.example
+secrets/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# build / packaging
+*.zip
+dist/
+
+# editor
+.vscode/
+.idea/

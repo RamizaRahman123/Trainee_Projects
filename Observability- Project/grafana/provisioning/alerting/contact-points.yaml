@@ -1,0 +1,15 @@
+apiVersion: 1
+
+# Recipient address comes from the ALERT_EMAIL_TO environment variable (set in .env),
+# SMTP server/credentials come from GF_SMTP_* variables. Nothing secret lives here.
+contactPoints:
+  - orgId: 1
+    name: email-oncall
+    receivers:
+      - uid: email-oncall
+        type: email
+        disableResolveMessage: false
+        settings:
+          addresses: ${ALERT_EMAIL_TO}
+          singleEmail: true
+          subject: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ len .Alerts }} alert{{ if gt (len .Alerts) 1 }}s{{ end }})'

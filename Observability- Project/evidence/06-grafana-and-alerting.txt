@@ -1,0 +1,52 @@
+
+== Grafana data sources ==
+  Loki        uid=loki        type=loki        url=http://loki:3100
+  Prometheus  uid=prometheus  type=prometheus  url=http://prometheus:9090
+
+== Grafana dashboards ==
+  MicroK8s Pod Logs (Loki)  uid=microk8s-pod-logs  url=/d/microk8s-pod-logs/microk8s-pod-logs-loki
+  Ubuntu Host & Order API  uid=ubuntu-order-api  url=/d/ubuntu-order-api/ubuntu-host-and-order-api
+
+  Ubuntu Host & Order API: 17 panels
+   - [stat] Node Exporter target
+   - [stat] Order API target
+   - [stat] Host uptime
+   - [stat] Orders created (range)
+   - [stat] Order value (range)
+   - [stat] Requests in flight
+   - [timeseries] CPU usage %
+   - [timeseries] RAM usage %
+   - [timeseries] Disk utilization % (/)
+   - [timeseries] Network throughput
+   - [timeseries] System load (1m, 5m) vs CPU cores
+   - [timeseries] Requests per second
+   - [timeseries] Error rate %
+   - [timeseries] Request latency p95 / p50 / p99
+   - [timeseries] Responses by status code
+   - [timeseries] Business events: orders created / failed
+   - [heatmap] Latency distribution (histogram buckets)
+
+  MicroK8s Pod Logs (Loki): 4 panels
+   - [timeseries] Log lines per second by namespace
+   - [timeseries] Errors per minute by pod (level=ERROR or stderr 'error')
+   - [logs] Recent errors (stderr, level=ERROR)
+   - [logs] Pod logs (filter with the variables above)
+
+== Alert rules (state) ==
+  OrderApiTargetDown       state=inactive  health=ok  for=60s
+  OrderApiHighErrorRate    state=inactive  health=ok  for=120s
+  HostHighCpu              state=inactive  health=ok  for=300s
+
+== Contact point (address redacted) and notification policy ==
+  name: email-oncall  type: email  settings: {'addresses': '***redacted***', 'singleEmail': True, 'subject': '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ len .Alerts }} alert{{ if gt (len .Alerts) 1 }}s{{ end }})'}
+  policy: receiver=email-oncall group_by=['grafana_folder', 'alertname'] group_wait=30s group_interval=2m repeat_interval=4h
+
+== SMTP settings in the Grafana container (secrets masked) ==
+GF_SMTP_ENABLED=true
+GF_SMTP_FROM_ADDRESS=grafana-alerts@observability.local
+GF_SMTP_FROM_NAME=Grafana Alerts
+GF_SMTP_HOST=mailpit:1025
+GF_SMTP_PASSWORD=
+GF_SMTP_SKIP_VERIFY=false
+GF_SMTP_STARTTLS_POLICY=OpportunisticStartTLS
+GF_SMTP_USER=

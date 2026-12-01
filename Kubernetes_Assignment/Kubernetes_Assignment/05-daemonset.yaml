@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ramiza-connectme-node-agent
+  namespace: social-dev
+  labels:
+    app: connectme
+    tier: agent
+spec:
+  selector:
+    matchLabels:
+      app: connectme
+      tier: agent
+  template:
+    metadata:
+      labels:
+        app: connectme
+        tier: agent
+        environment: dev
+    spec:
+      containers:
+      - name: agent
+        image: busybox:1.36
+        env:
+        - name: MY_NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        command: ["sh", "-c", "while true; do echo \"$(date) heartbeat from node $MY_NODE_NAME (pod $(hostname))\"; sleep 10; done"]
+        resources:
+          requests:
+            memory: "16Mi"
+            cpu: "10m"
+          limits:
+            memory: "32Mi"
+            cpu: "50m"

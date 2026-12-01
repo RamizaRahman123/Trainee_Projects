@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: ubuntu-laptop
+
+scrape_configs:
+  # Real Ubuntu host metrics from Node Exporter (host network, private bind IP).
+  - job_name: node
+    static_configs:
+      - targets: ["ubuntu-host:9100"]
+        labels:
+          instance: ubuntu-host
+
+  # Instrumented HTTP application (Compose service discovery via Docker DNS).
+  - job_name: order-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["order-api:8000"]
+        labels:
+          service: order-api
+
+  # Self-monitoring of the observability backend.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: loki
+    static_configs:
+      - targets: ["loki:3100"]

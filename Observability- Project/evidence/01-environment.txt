@@ -1,0 +1,182 @@
+
+== Date ==
+2026-11-17T19:20:51Z
+
+== Ubuntu version ==
+Distributor ID:	Ubuntu
+Description:	Ubuntu 24.04.5 LTS
+Release:	24.04
+Codename:	noble
+7.0.0-1014-aws
+
+== Tool versions ==
+Docker version 29.10.0, build fdd4b8e
+Docker Compose version v5.8.0
+MicroK8s v1.31.14 revision 8565
+Client Version: v1.31.14
+Kustomize Version: v5.4.2
+Server Version: v1.31.14
+v3.14.4+unreleased+g007e798
+
+== microk8s status --wait-ready ==
+microk8s is running
+high-availability: no
+  datastore master nodes: 127.0.0.1:19001
+  datastore standby nodes: none
+addons:
+  enabled:
+    dns                  # (core) CoreDNS
+    ha-cluster           # (core) Configure high availability on the current node
+    helm                 # (core) Helm - the package manager for Kubernetes
+    helm3                # (core) Helm 3 - the package manager for Kubernetes
+    hostpath-storage     # (core) Storage class; allocates storage from host directory
+    metrics-server       # (core) K8s Metrics Server for API access to service metrics
+    storage              # (core) Alias to hostpath-storage add-on, deprecated
+  disabled:
+    cert-manager         # (core) Cloud native certificate management
+    cis-hardening        # (core) Apply CIS K8s hardening
+    community            # (core) The community addons repository
+    dashboard            # (core) The Kubernetes dashboard
+    gpu                  # (core) Alias to nvidia add-on
+    host-access          # (core) Allow Pods connecting to Host services smoothly
+    ingress              # (core) Ingress controller for external access
+    kube-ovn             # (core) An advanced network fabric for Kubernetes
+    mayastor             # (core) OpenEBS MayaStor
+    metallb              # (core) Loadbalancer for your Kubernetes cluster
+    minio                # (core) MinIO object storage
+    nvidia               # (core) NVIDIA hardware (GPU and network) support
+    observability        # (core) A lightweight observability stack for logs, traces and metrics
+    prometheus           # (core) Prometheus operator for monitoring and logging
+    rbac                 # (core) Role-Based Access Control for authorisation
+    registry             # (core) Private image registry exposed on localhost:32000
+    rook-ceph            # (core) Distributed Ceph storage using Rook
+
+== microk8s kubectl get nodes -o wide ==
+NAME            STATUS   ROLES    AGE   VERSION    INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION   CONTAINER-RUNTIME
+ip-10-0-10-17   Ready    <none>   41m   v1.31.14   10.0.10.17    <none>        Ubuntu 24.04.5 LTS   7.0.0-1014-aws   containerd://1.6.28
+
+== microk8s kubectl get pods -A ==
+NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE   IP             NODE            NOMINATED NODE   READINESS GATES
+kube-system      calico-kube-controllers-759cd8b574-7x24q   1/1     Running   1          40m   10.1.235.136   ip-10-0-10-17   <none>           <none>
+kube-system      calico-node-69ng8                          1/1     Running   1          40m   10.0.10.17     ip-10-0-10-17   <none>           <none>
+kube-system      coredns-7896dbf49-8gv5k                    1/1     Running   1          40m   10.1.235.133   ip-10-0-10-17   <none>           <none>
+kube-system      hostpath-provisioner-5fbc49d86c-hnbhb      1/1     Running   1          40m   10.1.235.134   ip-10-0-10-17   <none>           <none>
+kube-system      metrics-server-df8dbf7f5-h4qnr             1/1     Running   1          40m   10.1.235.135   ip-10-0-10-17   <none>           <none>
+monitoring       alloy-fb4p2                                2/2     Running   0          24m   10.1.235.140   ip-10-0-10-17   <none>           <none>
+order-workload   order-worker-5c4b668cbd-f8mz7              1/1     Running   0          24m   10.1.235.137   ip-10-0-10-17   <none>           <none>
+order-workload   order-worker-5c4b668cbd-qc9rk              1/1     Running   0          24m   10.1.235.138   ip-10-0-10-17   <none>           <none>
+
+== docker compose ps ==
+NAME                            IMAGE                           COMMAND                  SERVICE         CREATED          STATUS                    PORTS
+observability-grafana-1         grafana/grafana:12.1.1          "/run.sh"                grafana         13 minutes ago   Up 12 minutes             127.0.0.1:3000->3000/tcp
+observability-loki-1            grafana/loki:3.5.3              "/usr/bin/loki -conf…"   loki            13 minutes ago   Up 13 minutes (healthy)   127.0.0.1:3100->3100/tcp, 172.17.0.1:3100->3100/tcp
+observability-mailpit-1         axllent/mailpit:v1.27.7         "/mailpit"               mailpit         13 minutes ago   Up 13 minutes (healthy)   1025/tcp, 1110/tcp, 127.0.0.1:8025->8025/tcp
+observability-node-exporter-1   prom/node-exporter:v1.9.1       "/bin/node_exporter …"   node-exporter   13 minutes ago   Up 13 minutes             
+observability-order-api-1       observability/order-api:1.0.0   "gunicorn --chdir sr…"   order-api       13 minutes ago   Up 13 minutes (healthy)   127.0.0.1:8000->8000/tcp, 172.17.0.1:8000->8000/tcp
+observability-prometheus-1      prom/prometheus:v3.5.0          "/bin/prometheus --c…"   prometheus      13 minutes ago   Up 13 minutes             127.0.0.1:9090->9090/tcp
+
+== Listening sockets (no observability port on 0.0.0.0) ==
+LISTEN 0      4096       127.0.0.1:9090       0.0.0.0:*    users:(("docker-proxy",pid=72725,fd=8))                
+LISTEN 0      4096      172.17.0.1:3100       0.0.0.0:*    users:(("docker-proxy",pid=72531,fd=8))                
+LISTEN 0      4096      172.17.0.1:8000       0.0.0.0:*    users:(("docker-proxy",pid=72639,fd=8))                
+LISTEN 0      4096      172.17.0.1:9100       0.0.0.0:*    users:(("node_exporter",pid=72860,fd=3))               
+LISTEN 0      4096       127.0.0.1:3000       0.0.0.0:*    users:(("docker-proxy",pid=73629,fd=8))                
+LISTEN 0      4096       127.0.0.1:3100       0.0.0.0:*    users:(("docker-proxy",pid=72526,fd=8))                
+LISTEN 0      4096       127.0.0.1:8000       0.0.0.0:*    users:(("docker-proxy",pid=72634,fd=8))                
+LISTEN 0      4096       127.0.0.1:8025       0.0.0.0:*    users:(("docker-proxy",pid=72810,fd=8))                
+
+== docker volumes ==
+DRIVER    VOLUME NAME
+local     observability_grafana-data
+local     observability_loki-data
+local     observability_mailpit-data
+local     observability_prometheus-data
+
+== Directory structure ==
+.
+.env.example
+.gitignore
+Observability_Practical_Assessment_Lipton_Ahammed 1.html
+README.md
+alerting
+alerting/configuration-notes.md
+app
+app/.dockerignore
+app/Dockerfile
+app/requirements-dev.txt
+app/requirements.txt
+app/src
+app/src/order_api.py
+app/tests
+app/tests/test_order_api.py
+compose.yaml
+evidence
+evidence/01-environment.txt
+evidence/02-docker-compose-config.txt
+evidence/02b-persistence-after-restart.txt
+evidence/03-traffic-test.txt
+evidence/04-promql-and-crosschecks.txt
+evidence/05-kubernetes-logs.txt
+evidence/06-grafana-and-alerting.txt
+evidence/07-alert-target-down.txt
+evidence/08-alert-high-error-rate.txt
+evidence/app-metrics.png
+evidence/compose-and-cluster.png
+evidence/email-alert.png
+evidence/email-inbox.png
+evidence/grafana-alert-history-order-api-high-error-rate.png
+evidence/grafana-alert-history-order-api-target-down.png
+evidence/grafana-alert-rule-order-api-high-error-rate.png
+evidence/grafana-alert-rule-order-api-target-down.png
+evidence/grafana-alert-rules.png
+evidence/grafana-contact-point.png
+evidence/grafana-k8s-logs-dashboard.png
+evidence/grafana-metrics.png
+evidence/grafana-notification-policy.png
+evidence/kubectl-logs-vs-loki.png
+evidence/kubernetes-logs-all-streams.png
+evidence/kubernetes-logs.png
+evidence/prometheus-p95-query.png
+evidence/prometheus-targets.png
+evidence/promql-crosschecks.png
+grafana
+grafana/dashboards
+grafana/dashboards/microk8s-pod-logs.json
+grafana/dashboards/ubuntu-and-order-api.json
+grafana/exported-dashboards
+grafana/exported-dashboards/microk8s-pod-logs.json
+grafana/exported-dashboards/ubuntu-order-api.json
+grafana/provisioning
+grafana/provisioning/alerting
+grafana/provisioning/alerting/alert-rules.yaml
+grafana/provisioning/alerting/contact-points.yaml
+grafana/provisioning/alerting/notification-policies.yaml
+grafana/provisioning/dashboards
+grafana/provisioning/dashboards/dashboards.yaml
+grafana/provisioning/datasources
+grafana/provisioning/datasources/datasources.yaml
+grafana/provisioning/plugins
+grafana/provisioning/plugins/.gitkeep
+kubernetes
+kubernetes/alloy-values.yaml
+kubernetes/host-services.yaml
+kubernetes/namespace.yaml
+kubernetes/workload.yaml
+loki
+loki/config.yml
+prometheus
+prometheus/prometheus.yml
+scripts
+scripts/capture-screenshots.sh
+scripts/check-logs.sh
+scripts/cleanup.sh
+scripts/collect-evidence.sh
+scripts/deploy-k8s.sh
+scripts/export-dashboards.sh
+scripts/lib.sh
+scripts/package.sh
+scripts/promql-checks.sh
+scripts/screenshots.py
+scripts/setup-ubuntu.sh
+scripts/traffic-test.sh
+scripts/trigger-alert.sh

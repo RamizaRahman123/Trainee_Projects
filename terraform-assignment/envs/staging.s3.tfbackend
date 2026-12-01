@@ -1,0 +1,7 @@
+# Partial backend config for staging. Used with:
+#   terraform init -reconfigure -backend-config=envs/staging.s3.tfbackend
+bucket       = "bjit-tfassign-ramiza-30254-tfstate-use1"
+key          = "tfassign/staging/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

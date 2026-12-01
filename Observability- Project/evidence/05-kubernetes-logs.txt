@@ -1,0 +1,57 @@
+
+== microk8s kubectl get pods -n order-workload / monitoring ==
+NAME                            READY   STATUS    RESTARTS   AGE   IP             NODE            NOMINATED NODE   READINESS GATES
+order-worker-5c4b668cbd-f8mz7   1/1     Running   0          24m   10.1.235.137   ip-10-0-10-17   <none>           <none>
+order-worker-5c4b668cbd-qc9rk   1/1     Running   0          24m   10.1.235.138   ip-10-0-10-17   <none>           <none>
+NAME          READY   STATUS    RESTARTS   AGE   IP             NODE            NOMINATED NODE   READINESS GATES
+alloy-fb4p2   2/2     Running   0          24m   10.1.235.140   ip-10-0-10-17   <none>           <none>
+
+== microk8s kubectl logs order-worker-5c4b668cbd-f8mz7 (last 8 lines, stdout+stderr) ==
+ts=2026-11-17T19:20:39.384+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=04e62e59 category=clothing quantity=3 status=201 duration_ms=20.5
+ts=2026-11-17T19:20:43.127+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=598eeea2 category=electronics quantity=5 status=201 duration_ms=21.6
+ts=2026-11-17T19:20:43.131+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="inventory sync complete" recent_orders=100 status=200
+ts=2026-11-17T19:20:45.682+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=516a3e2e category=books quantity=2 status=201 duration_ms=30.1
+ts=2026-11-17T19:20:48.506+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=143cd92b category=grocery quantity=4 status=201 duration_ms=27.6
+ts=2026-11-17T19:20:50.879+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=9efdd665 category=books quantity=4 status=201 duration_ms=16.4
+ts=2026-11-17T19:20:53.484+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=6d3db770 category=books quantity=2 status=201 duration_ms=22.8
+ts=2026-11-17T19:20:56.113+00:00 level=WARNING component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order rejected by API" scenario=invalid_payload status=400 error=["'quantity' must be an integer between 1 and 1000"] duration_ms=24.3
+
+== microk8s kubectl logs order-worker-5c4b668cbd-f8mz7 — errors/warnings only (last 5) ==
+ts=2026-11-17T19:17:59.023+00:00 level=WARNING component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order rejected by API" scenario=invalid_payload status=400 error=["'quantity' must be an integer between 1 and 1000"] duration_ms=28.9
+ts=2026-11-17T19:18:44.005+00:00 level=ERROR component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order failed: API returned server error" scenario=simulated_failure status=500 error="internal error while processing order" duration_ms=19.8
+ts=2026-11-17T19:19:28.170+00:00 level=WARNING component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order rejected by API" scenario=invalid_payload status=400 error=["'quantity' must be an integer between 1 and 1000"] duration_ms=18.5
+ts=2026-11-17T19:20:13.799+00:00 level=WARNING component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order rejected by API" scenario=invalid_payload status=400 error=["'quantity' must be an integer between 1 and 1000"] duration_ms=15.0
+ts=2026-11-17T19:20:56.113+00:00 level=WARNING component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order rejected by API" scenario=invalid_payload status=400 error=["'quantity' must be an integer between 1 and 1000"] duration_ms=24.3
+
+== Alloy health ==
+NAME    DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
+alloy   1         1         1       1            1           <none>          24m
+
+  errors in Alloy log (last 10 min): 0
+
+== Loki ingestion: labels and namespaces ==
+{"status":"success","data":["app","cluster","container","filename","job","level","namespace","node","pod","service_name","stream"]}
+
+{"status":"success","data":["kube-system","monitoring","order-workload"]}
+
+
+== LogQL: {namespace="order-workload", pod="order-worker-5c4b668cbd-f8mz7"}  (latest 8) ==
+  19:20:56.113  order-worker-5c4b668cbd-f8mz7  [stderr]  ts=2026-11-17T19:20:56.113+00:00 level=WARNING component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order rejected by API" scenario=invalid_payload status=400 er
+  19:20:53.484  order-worker-5c4b668cbd-f8mz7  [stdout]  ts=2026-11-17T19:20:53.484+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=6d3db770 category=books quantity=2 status
+  19:20:50.879  order-worker-5c4b668cbd-f8mz7  [stdout]  ts=2026-11-17T19:20:50.879+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=9efdd665 category=books quantity=4 status
+  19:20:48.506  order-worker-5c4b668cbd-f8mz7  [stdout]  ts=2026-11-17T19:20:48.506+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=143cd92b category=grocery quantity=4 stat
+  19:20:45.682  order-worker-5c4b668cbd-f8mz7  [stdout]  ts=2026-11-17T19:20:45.682+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=516a3e2e category=books quantity=2 status
+  19:20:43.131  order-worker-5c4b668cbd-f8mz7  [stdout]  ts=2026-11-17T19:20:43.131+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="inventory sync complete" recent_orders=100 status=200
+  19:20:43.127  order-worker-5c4b668cbd-f8mz7  [stdout]  ts=2026-11-17T19:20:43.127+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=598eeea2 category=electronics quantity=5 
+  19:20:39.384  order-worker-5c4b668cbd-f8mz7  [stdout]  ts=2026-11-17T19:20:39.384+00:00 level=INFO component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order placed" order_id=04e62e59 category=clothing quantity=3 sta
+
+== LogQL: {namespace="order-workload", stream="stderr"} |= "level=ERROR"  (latest 5) ==
+  19:18:49.837  order-worker-5c4b668cbd-qc9rk  [stderr]  ts=2026-11-17T19:18:49.837+00:00 level=ERROR component=order-worker pod=order-worker-5c4b668cbd-qc9rk msg="order failed: API returned server error" scenario=simulated_fai
+  19:18:44.005  order-worker-5c4b668cbd-f8mz7  [stderr]  ts=2026-11-17T19:18:44.005+00:00 level=ERROR component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order failed: API returned server error" scenario=simulated_fai
+  19:16:20.298  order-worker-5c4b668cbd-qc9rk  [stderr]  ts=2026-11-17T19:16:20.298+00:00 level=ERROR component=order-worker pod=order-worker-5c4b668cbd-qc9rk msg="order failed: API returned server error" scenario=simulated_fai
+  19:16:17.992  order-worker-5c4b668cbd-f8mz7  [stderr]  ts=2026-11-17T19:16:17.992+00:00 level=ERROR component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order failed: API returned server error" scenario=simulated_fai
+  19:13:51.669  order-worker-5c4b668cbd-f8mz7  [stderr]  ts=2026-11-17T19:13:51.669+00:00 level=ERROR component=order-worker pod=order-worker-5c4b668cbd-f8mz7 msg="order failed: API returned server error" scenario=simulated_fai
+
+== LogQL metric: errors per pod in the last 15m ==
+   {'pod': 'order-worker-5c4b668cbd-f8mz7'} 7
+   {'pod': 'order-worker-5c4b668cbd-qc9rk'} 7

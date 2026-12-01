@@ -1,0 +1,2 @@
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment> terraform validate -no-color
+Success! The configuration is valid.

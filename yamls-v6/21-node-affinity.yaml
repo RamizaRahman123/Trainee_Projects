@@ -1,0 +1,57 @@
+# NODE AFFINITY: constrain scheduling to Linux nodes and prefer amd64 nodes.
+# The required rule must match; the preferred rule only influences placement.
+# Create the namespace first if needed:
+#   kubectl create namespace manifest-demo --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl apply -f .\21-node-affinity.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-affinity-demo
+  namespace: manifest-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-affinity-demo
+  template:
+    metadata:
+      labels:
+        app: node-affinity-demo
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/os
+                operator: In
+                values:
+                - linux
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                - amd64
+      containers:
+      - name: web
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+
+# Inspect node labels and scheduled placement:
+#   kubectl get nodes --show-labels
+#   kubectl -n manifest-demo get pods -l app=node-affinity-demo -o wide
+# Required node affinity affects scheduling; changing labels later does not evict
+# already-running Pods because this uses IgnoredDuringExecution.
+# Cleanup:
+#   kubectl delete -f .\21-node-affinity.yaml

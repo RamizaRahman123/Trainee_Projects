@@ -1,0 +1,738 @@
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment> terraform plan -no-color "-var-file=envs/prod.tfvars"
+data.aws_partition.current: Reading...
+aws_cloudwatch_log_group.app["worker"]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-worker-logs-use1]
+aws_cloudwatch_log_group.app["app"]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-logs-use1]
+aws_ssm_parameter.app["feature_flag"]: Refreshing state... [id=/bjit-tfassign-ramiza-30254-dev-use1/feature_flag]
+data.aws_caller_identity.current: Reading...
+aws_ssm_parameter.app["log_level"]: Refreshing state... [id=/bjit-tfassign-ramiza-30254-dev-use1/log_level]
+data.aws_partition.current: Read complete after 0s [id=aws]
+aws_s3_bucket.app[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_dynamodb_table.config[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-config-table-use1]
+data.aws_vpc.default[0]: Reading...
+aws_ssm_parameter.app["app_name"]: Refreshing state... [id=/bjit-tfassign-ramiza-30254-dev-use1/app_name]
+data.aws_iam_policy_document.assume_role[0]: Reading...
+data.aws_iam_policy_document.assume_role[0]: Read complete after 0s [id=3651857230]
+aws_iam_role.app[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-role-use1]
+data.aws_caller_identity.current: Read complete after 0s [id=982880902163]
+data.aws_vpc.default[0]: Read complete after 2s [id=vpc-0a0975c6f975b832d]
+aws_security_group.app: Refreshing state... [id=sg-0bdde54ec5fecb5e7]
+aws_s3_bucket_ownership_controls.app: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_server_side_encryption_configuration.app: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_public_access_block.app: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_iam_policy.app[0]: Refreshing state... [id=arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1]
+aws_s3_bucket_versioning.app: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_iam_role_policy_attachment.app[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-role-use1-20261027050149532500000001]
+aws_s3_bucket_lifecycle_configuration.app[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are
+indicated with the following symbols:
+  + create
+  - destroy
+-/+ destroy and then create replacement
++/- create replacement and then destroy
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # data.aws_iam_policy_document.app[0] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "app" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "s3:ListBucket",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "S3ListAppBucket"
+        }
+      + statement {
+          + actions   = [
+              + "s3:DeleteObject",
+              + "s3:GetObject",
+              + "s3:PutObject",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "S3ObjectAccessAppBucket"
+        }
+      + statement {
+          + actions   = [
+              + "dynamodb:DeleteItem",
+              + "dynamodb:GetItem",
+              + "dynamodb:PutItem",
+              + "dynamodb:Query",
+              + "dynamodb:UpdateItem",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "DynamoDBConfigTableAccess"
+        }
+      + statement {
+          + actions   = [
+              + "ssm:GetParameter",
+              + "ssm:GetParameters",
+              + "ssm:GetParametersByPath",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-prd-use1/*",
+            ]
+          + sid       = "SSMReadAppParameters"
+        }
+      + statement {
+          + actions   = [
+              + "logs:CreateLogStream",
+              + "logs:PutLogEvents",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+              + (known after apply),
+            ]
+          + sid       = "CloudWatchLogsWrite"
+        }
+    }
+
+  # aws_cloudwatch_log_group.app["app"] must be replaced
+-/+ resource "aws_cloudwatch_log_group" "app" {
+      ~ arn               = "arn:aws:logs:us-east-1:982880902163:log-group:bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> (known after apply)
+      ~ id                = "bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> (known after apply)
+      ~ log_group_class   = "STANDARD" -> (known after apply)
+      ~ name              = "bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> "bjit-tfassign-ramiza-30254-prd-app-logs-use1" # forces replacement
+      + name_prefix       = (known after apply)
+      ~ retention_in_days = 7 -> 30
+      ~ tags              = {
+          - "Criticality" = "low" -> null
+          - "Environment" = "dev" -> null
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> "bjit-tfassign-ramiza-30254-prd-app-logs-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> null
+        }
+      ~ tags_all          = {
+          ~ "Criticality" = "low" -> "high"
+          + "DataClass"   = "internal"
+          ~ "Environment" = "dev" -> "prod"
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> "bjit-tfassign-ramiza-30254-prd-app-logs-use1"
+          ~ "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+            # (7 unchanged elements hidden)
+        }
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_cloudwatch_log_group.app["worker"] must be replaced
+-/+ resource "aws_cloudwatch_log_group" "app" {
+      ~ arn               = "arn:aws:logs:us-east-1:982880902163:log-group:bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> (known after apply)
+      ~ id                = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> (known after apply)
+      ~ log_group_class   = "STANDARD" -> (known after apply)
+      ~ name              = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> "bjit-tfassign-ramiza-30254-prd-worker-logs-use1" # forces replacement
+      + name_prefix       = (known after apply)
+      ~ retention_in_days = 7 -> 30
+      ~ tags              = {
+          - "Criticality" = "low" -> null
+          - "Environment" = "dev" -> null
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> "bjit-tfassign-ramiza-30254-prd-worker-logs-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> null
+        }
+      ~ tags_all          = {
+          ~ "Criticality" = "low" -> "high"
+          + "DataClass"   = "internal"
+          ~ "Environment" = "dev" -> "prod"
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> "bjit-tfassign-ramiza-30254-prd-worker-logs-use1"
+          ~ "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+            # (7 unchanged elements hidden)
+        }
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_dynamodb_table.config[0] will be destroyed
+  # (because index [0] is out of range for count)
+  - resource "aws_dynamodb_table" "config" {
+      - arn                         = "arn:aws:dynamodb:us-east-1:982880902163:table/bjit-tfassign-ramiza-30254-dev-config-table-use1" -> null
+      - billing_mode                = "PAY_PER_REQUEST" -> null
+      - deletion_protection_enabled = false -> null
+      - hash_key                    = "id" -> null
+      - id                          = "bjit-tfassign-ramiza-30254-dev-config-table-use1" -> null
+      - name                        = "bjit-tfassign-ramiza-30254-dev-config-table-use1" -> null
+      - read_capacity               = 0 -> null
+      - stream_enabled              = false -> null
+      - table_class                 = "STANDARD" -> null
+      - tags                        = {
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-config-table-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+        } -> null
+      - tags_all                    = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-config-table-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+      - write_capacity              = 0 -> null
+        # (3 unchanged attributes hidden)
+
+      - attribute {
+          - name = "id" -> null
+          - type = "S" -> null
+        }
+
+      - point_in_time_recovery {
+          - enabled                 = false -> null
+          - recovery_period_in_days = 0 -> null
+        }
+
+      - ttl {
+          - enabled        = false -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # aws_dynamodb_table.config_protected[0] will be created
+  + resource "aws_dynamodb_table" "config_protected" {
+      + arn                         = (known after apply)
+      + billing_mode                = "PAY_PER_REQUEST"
+      + deletion_protection_enabled = true
+      + hash_key                    = "id"
+      + id                          = (known after apply)
+      + name                        = "bjit-tfassign-ramiza-30254-prd-config-table-use1"
+      + read_capacity               = (known after apply)
+      + stream_arn                  = (known after apply)
+      + stream_label                = (known after apply)
+      + stream_view_type            = (known after apply)
+      + tags                        = {
+          + "Name" = "bjit-tfassign-ramiza-30254-prd-config-table-use1"
+        }
+      + tags_all                    = {
+          + "Company"     = "bjit"
+          + "CostCenter"  = "training"
+          + "Criticality" = "high"
+          + "DataClass"   = "internal"
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "bjit-tfassign-ramiza-30254-prd-config-table-use1"
+          + "NamePrefix"  = "bjit-tfassign-ramiza-30254-prd"
+          + "Owner"       = "Ramiza"
+          + "OwnerId"     = "30254"
+          + "Project"     = "tfassign"
+          + "Region"      = "us-east-1"
+        }
+      + write_capacity              = (known after apply)
+
+      + attribute {
+          + name = "id"
+          + type = "S"
+        }
+
+      + point_in_time_recovery {
+          + enabled                 = true
+          + recovery_period_in_days = (known after apply)
+        }
+
+      + server_side_encryption (known after apply)
+
+      + ttl (known after apply)
+    }
+
+  # aws_iam_policy.app[0] must be replaced
+-/+ resource "aws_iam_policy" "app" {
+      ~ arn              = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> (known after apply)
+      ~ attachment_count = 1 -> (known after apply)
+      ~ description      = "Least-privilege access to bjit-tfassign-ramiza-30254-dev resources" -> "Least-privilege access to bjit-tfassign-ramiza-30254-prd resources" # forces replacement
+      ~ id               = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> (known after apply)
+      ~ name             = "bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> "bjit-tfassign-ramiza-30254-prd-app-policy-use1" # forces replacement
+      + name_prefix      = (known after apply)
+      ~ policy           = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action   = "s3:ListBucket"
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+                      - Sid      = "S3ListAppBucket"
+                    },
+                  - {
+                      - Action   = [
+                          - "s3:PutObject",
+                          - "s3:GetObject",
+                          - "s3:DeleteObject",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1/*"
+                      - Sid      = "S3ObjectAccessAppBucket"
+                    },
+                  - {
+                      - Action   = [
+                          - "dynamodb:UpdateItem",
+                          - "dynamodb:Query",
+                          - "dynamodb:PutItem",
+                          - "dynamodb:GetItem",
+                          - "dynamodb:DeleteItem",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:dynamodb:us-east-1:982880902163:table/bjit-tfassign-ramiza-30254-dev-config-table-use1"
+                      - Sid      = "DynamoDBConfigTableAccess"
+                    },
+                  - {
+                      - Action   = [
+                          - "ssm:GetParametersByPath",
+                          - "ssm:GetParameters",
+                          - "ssm:GetParameter",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-dev-use1/*"
+                      - Sid      = "SSMReadAppParameters"
+                    },
+                  - {
+                      - Action   = [
+                          - "logs:PutLogEvents",
+                          - "logs:CreateLogStream",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = [
+                          - "arn:aws:logs:us-east-1:982880902163:log-group:bjit-tfassign-ramiza-30254-dev-worker-logs-use1:*",
+                          - "arn:aws:logs:us-east-1:982880902163:log-group:bjit-tfassign-ramiza-30254-dev-app-logs-use1:*",
+                        ]
+                      - Sid      = "CloudWatchLogsWrite"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> (known after apply)
+      ~ policy_id        = "ANPA6JWCELQJ4RRYZQEII" -> (known after apply)
+      ~ tags             = {
+          - "Criticality" = "low" -> null
+          - "Environment" = "dev" -> null
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> "bjit-tfassign-ramiza-30254-prd-app-policy-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> null
+        }
+      ~ tags_all         = {
+          ~ "Criticality" = "low" -> "high"
+          + "DataClass"   = "internal"
+          ~ "Environment" = "dev" -> "prod"
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> "bjit-tfassign-ramiza-30254-prd-app-policy-use1"
+          ~ "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+            # (7 unchanged elements hidden)
+        }
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_iam_role.app[0] must be replaced
+-/+ resource "aws_iam_role" "app" {
+      ~ arn                   = "arn:aws:iam::982880902163:role/bjit-tfassign-ramiza-30254-dev-app-role-use1" -> (known after apply)
+      ~ create_date           = "2026-10-27T05:01:31Z" -> (known after apply)
+      ~ description           = "Least-privilege demo role for bjit-tfassign-ramiza-30254-dev" -> "Least-privilege demo role for bjit-tfassign-ramiza-30254-prd"
+      ~ id                    = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> (known after apply)
+      ~ managed_policy_arns   = [
+          - "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1",
+        ] -> (known after apply)
+      ~ name                  = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> "bjit-tfassign-ramiza-30254-prd-app-role-use1" # forces replacement
+      + name_prefix           = (known after apply)
+      ~ tags                  = {
+          - "Criticality" = "low" -> null
+          - "Environment" = "dev" -> null
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> "bjit-tfassign-ramiza-30254-prd-app-role-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> null
+        }
+      ~ tags_all              = {
+          ~ "Criticality" = "low" -> "high"
+          + "DataClass"   = "internal"
+          ~ "Environment" = "dev" -> "prod"
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> "bjit-tfassign-ramiza-30254-prd-app-role-use1"
+          ~ "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+            # (7 unchanged elements hidden)
+        }
+      ~ unique_id             = "AROA6JWCELQJUR2K72TCF" -> (known after apply)
+        # (5 unchanged attributes hidden)
+
+      ~ inline_policy (known after apply)
+    }
+
+  # aws_iam_role_policy_attachment.app[0] must be replaced
+-/+ resource "aws_iam_role_policy_attachment" "app" {
+      ~ id         = "bjit-tfassign-ramiza-30254-dev-app-role-use1-20261027050149532500000001" -> (known after apply)
+      ~ policy_arn = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> (known after apply) # forces replacement
+      ~ role       = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> "bjit-tfassign-ramiza-30254-prd-app-role-use1" # forces replacement
+    }
+
+  # aws_s3_bucket.app[0] will be destroyed
+  # (because index [0] is out of range for count)
+  - resource "aws_s3_bucket" "app" {
+      - arn                         = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - bucket                      = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - bucket_domain_name          = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1.s3.amazonaws.com" -> null
+      - bucket_regional_domain_name = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1.s3.us-east-1.amazonaws.com" -> null
+      - force_destroy               = true -> null
+      - hosted_zone_id              = "Z3AQBSTGFYJSTF" -> null
+      - id                          = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - object_lock_enabled         = false -> null
+      - region                      = "us-east-1" -> null
+      - request_payer               = "BucketOwner" -> null
+      - tags                        = {
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+        } -> null
+      - tags_all                    = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+        # (3 unchanged attributes hidden)
+
+      - grant {
+          - id          = "3f6476c708fcfc951666a96caa708976d426ef658dfd156222786a8c12879a65" -> null
+          - permissions = [
+              - "FULL_CONTROL",
+            ] -> null
+          - type        = "CanonicalUser" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - lifecycle_rule {
+          - abort_incomplete_multipart_upload_days = 0 -> null
+          - enabled                                = true -> null
+          - id                                     = "dev-expire-objects" -> null
+          - tags                                   = {} -> null
+            # (1 unchanged attribute hidden)
+
+          - expiration {
+              - days                         = 7 -> null
+              - expired_object_delete_marker = false -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+
+      - server_side_encryption_configuration {
+          - rule {
+              - bucket_key_enabled = false -> null
+
+              - apply_server_side_encryption_by_default {
+                  - sse_algorithm     = "AES256" -> null
+                    # (1 unchanged attribute hidden)
+                }
+            }
+        }
+
+      - versioning {
+          - enabled    = false -> null
+          - mfa_delete = false -> null
+        }
+    }
+
+  # aws_s3_bucket.app_protected[0] will be created
+  + resource "aws_s3_bucket" "app_protected" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "bjit-tfassign-ramiza-30254-prd-app-bucket-use1"
+      + bucket_domain_name          = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = (known after apply)
+      + request_payer               = (known after apply)
+      + tags                        = {
+          + "Name" = "bjit-tfassign-ramiza-30254-prd-app-bucket-use1"
+        }
+      + tags_all                    = {
+          + "Company"     = "bjit"
+          + "CostCenter"  = "training"
+          + "Criticality" = "high"
+          + "DataClass"   = "internal"
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "bjit-tfassign-ramiza-30254-prd-app-bucket-use1"
+          + "NamePrefix"  = "bjit-tfassign-ramiza-30254-prd"
+          + "Owner"       = "Ramiza"
+          + "OwnerId"     = "30254"
+          + "Project"     = "tfassign"
+          + "Region"      = "us-east-1"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.app[0] must be replaced
+-/+ resource "aws_s3_bucket_lifecycle_configuration" "app" {
+      ~ bucket                                 = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply) # forces replacement
+      + expected_bucket_owner                  = (known after apply)
+      ~ id                                     = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply)
+        # (1 unchanged attribute hidden)
+
+      ~ rule {
+          ~ id     = "dev-expire-objects" -> "prd-expire-objects"
+            # (2 unchanged attributes hidden)
+
+          ~ expiration {
+              ~ days                         = 7 -> 90
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 90
+            }
+
+            # (1 unchanged block hidden)
+        }
+    }
+
+  # aws_s3_bucket_ownership_controls.app must be replaced
+-/+ resource "aws_s3_bucket_ownership_controls" "app" {
+      ~ bucket = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply) # forces replacement
+      ~ id     = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply)
+
+        # (1 unchanged block hidden)
+    }
+
+  # aws_s3_bucket_public_access_block.app must be replaced
+-/+ resource "aws_s3_bucket_public_access_block" "app" {
+      ~ bucket                  = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply) # forces replacement
+      ~ id                      = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply)
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.app must be replaced
+-/+ resource "aws_s3_bucket_server_side_encryption_configuration" "app" {
+      ~ bucket                = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply) # forces replacement
+      ~ id                    = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply)
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - bucket_key_enabled = false -> null
+
+          - apply_server_side_encryption_by_default {
+              - sse_algorithm     = "AES256" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+      + rule {
+          + apply_server_side_encryption_by_default {
+              + sse_algorithm     = "AES256"
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.app must be replaced
+-/+ resource "aws_s3_bucket_versioning" "app" {
+      ~ bucket                = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply) # forces replacement
+      ~ id                    = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply)
+        # (1 unchanged attribute hidden)
+
+      ~ versioning_configuration {
+          + mfa_delete = (known after apply)
+          ~ status     = "Disabled" -> "Enabled"
+        }
+    }
+
+  # aws_security_group.app must be replaced
++/- resource "aws_security_group" "app" {
+      ~ arn                    = "arn:aws:ec2:us-east-1:982880902163:security-group/sg-0bdde54ec5fecb5e7" -> (known after apply)
+      ~ description            = "App security group for bjit-tfassign-ramiza-30254-dev" -> "App security group for bjit-tfassign-ramiza-30254-prd" # forces replacement
+      ~ id                     = "sg-0bdde54ec5fecb5e7" -> (known after apply)
+      ~ ingress                = [
+          - {
+              - cidr_blocks      = [
+                  - "10.0.0.0/16",
+                ]
+              - description      = "HTTPS from internal network"
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 443
+            },
+        ] -> (known after apply)
+      ~ name                   = "bjit-tfassign-ramiza-30254-dev-app-sg-use1" -> "bjit-tfassign-ramiza-30254-prd-app-sg-use1" # forces replacement
+      + name_prefix            = (known after apply)
+      ~ owner_id               = "982880902163" -> (known after apply)
+      ~ tags                   = {
+          - "Criticality" = "low" -> null
+          - "Environment" = "dev" -> null
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-app-sg-use1" -> "bjit-tfassign-ramiza-30254-prd-app-sg-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> null
+        }
+      ~ tags_all               = {
+          ~ "Criticality" = "low" -> "high"
+          + "DataClass"   = "internal"
+          ~ "Environment" = "dev" -> "prod"
+          ~ "Name"        = "bjit-tfassign-ramiza-30254-dev-app-sg-use1" -> "bjit-tfassign-ramiza-30254-prd-app-sg-use1"
+          ~ "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+            # (7 unchanged elements hidden)
+        }
+        # (3 unchanged attributes hidden)
+    }
+
+  # aws_ssm_parameter.app["app_name"] must be replaced
+-/+ resource "aws_ssm_parameter" "app" {
+      ~ arn             = "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> (known after apply)
+      ~ data_type       = "text" -> (known after apply)
+      ~ description     = "app_name for bjit-tfassign-ramiza-30254-dev" -> "app_name for bjit-tfassign-ramiza-30254-prd"
+      + has_value_wo    = (known after apply)
+      ~ id              = "/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> (known after apply)
+      + insecure_value  = (known after apply)
+      + key_id          = (known after apply)
+      ~ name            = "/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> "/bjit-tfassign-ramiza-30254-prd-use1/app_name" # forces replacement
+      ~ tags            = {
+          - "Criticality" = "low" -> null
+          - "Environment" = "dev" -> null
+          ~ "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> "/bjit-tfassign-ramiza-30254-prd-use1/app_name"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> null
+        }
+      ~ tags_all        = {
+          ~ "Criticality" = "low" -> "high"
+          + "DataClass"   = "internal"
+          ~ "Environment" = "dev" -> "prod"
+          ~ "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> "/bjit-tfassign-ramiza-30254-prd-use1/app_name"
+          ~ "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+            # (7 unchanged elements hidden)
+        }
+      ~ version         = 1 -> (known after apply)
+        # (5 unchanged attributes hidden)
+    }
+
+  # aws_ssm_parameter.app["feature_flag"] must be replaced
+-/+ resource "aws_ssm_parameter" "app" {
+      ~ arn             = "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> (known after apply)
+      ~ data_type       = "text" -> (known after apply)
+      ~ description     = "feature_flag for bjit-tfassign-ramiza-30254-dev" -> "feature_flag for bjit-tfassign-ramiza-30254-prd"
+      + has_value_wo    = (known after apply)
+      ~ id              = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> (known after apply)
+      + insecure_value  = (known after apply)
+      + key_id          = (known after apply)
+      ~ name            = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> "/bjit-tfassign-ramiza-30254-prd-use1/feature_flag" # forces replacement
+      ~ tags            = {
+          - "Criticality" = "low" -> null
+          - "Environment" = "dev" -> null
+          ~ "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> "/bjit-tfassign-ramiza-30254-prd-use1/feature_flag"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> null
+        }
+      ~ tags_all        = {
+          ~ "Criticality" = "low" -> "high"
+          + "DataClass"   = "internal"
+          ~ "Environment" = "dev" -> "prod"
+          ~ "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> "/bjit-tfassign-ramiza-30254-prd-use1/feature_flag"
+          ~ "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+            # (7 unchanged elements hidden)
+        }
+      ~ value           = (sensitive value)
+      ~ version         = 1 -> (known after apply)
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_ssm_parameter.app["log_level"] must be replaced
+-/+ resource "aws_ssm_parameter" "app" {
+      ~ arn             = "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> (known after apply)
+      ~ data_type       = "text" -> (known after apply)
+      ~ description     = "log_level for bjit-tfassign-ramiza-30254-dev" -> "log_level for bjit-tfassign-ramiza-30254-prd"
+      + has_value_wo    = (known after apply)
+      ~ id              = "/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> (known after apply)
+      + insecure_value  = (known after apply)
+      + key_id          = (known after apply)
+      ~ name            = "/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> "/bjit-tfassign-ramiza-30254-prd-use1/log_level" # forces replacement
+      ~ tags            = {
+          - "Criticality" = "low" -> null
+          - "Environment" = "dev" -> null
+          ~ "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> "/bjit-tfassign-ramiza-30254-prd-use1/log_level"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> null
+        }
+      ~ tags_all        = {
+          ~ "Criticality" = "low" -> "high"
+          + "DataClass"   = "internal"
+          ~ "Environment" = "dev" -> "prod"
+          ~ "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> "/bjit-tfassign-ramiza-30254-prd-use1/log_level"
+          ~ "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+            # (7 unchanged elements hidden)
+        }
+      ~ value           = (sensitive value)
+      ~ version         = 1 -> (known after apply)
+        # (4 unchanged attributes hidden)
+    }
+
+Plan: 16 to add, 0 to change, 16 to destroy.
+
+Changes to Outputs:
+  ~ cloudwatch_log_group_names        = {
+      ~ app    = "bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> "bjit-tfassign-ramiza-30254-prd-app-logs-use1"
+      ~ worker = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> "bjit-tfassign-ramiza-30254-prd-worker-logs-use1"
+    }
+  ~ dynamodb_table_arn                = "arn:aws:dynamodb:us-east-1:982880902163:table/bjit-tfassign-ramiza-30254-dev-config-table-use1" -> (known after apply)
+  ~ dynamodb_table_name               = "bjit-tfassign-ramiza-30254-dev-config-table-use1" -> "bjit-tfassign-ramiza-30254-prd-config-table-use1"
+  ~ enabled_features                  = {
+      ~ prevent_destroy = false -> true
+      ~ versioning      = false -> true
+        # (6 unchanged attributes hidden)
+    }
+  ~ environment                       = "dev" -> "prod"
+  ~ iam_policy_arn                    = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> (known after apply)
+  ~ iam_role_arn                      = "arn:aws:iam::982880902163:role/bjit-tfassign-ramiza-30254-dev-app-role-use1" -> (known after apply)
+  ~ iam_role_name                     = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> "bjit-tfassign-ramiza-30254-prd-app-role-use1"
+  ~ name_prefix                       = "bjit-tfassign-ramiza-30254-dev" -> "bjit-tfassign-ramiza-30254-prd"
+  ~ s3_bucket_arn                     = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> (known after apply)
+  ~ s3_bucket_name                    = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> "bjit-tfassign-ramiza-30254-prd-app-bucket-use1"
+  ~ s3_lifecycle_rule_id              = "dev-expire-objects" -> "prd-expire-objects"
+  ~ s3_versioning_status              = "Disabled" -> "Enabled"
+  ~ security_group_id                 = "sg-0bdde54ec5fecb5e7" -> (known after apply)
+  ~ security_group_ingress_rule_count = 1 -> 0
+  ~ security_group_name               = "bjit-tfassign-ramiza-30254-dev-app-sg-use1" -> "bjit-tfassign-ramiza-30254-prd-app-sg-use1"
+  ~ ssm_parameter_names               = {
+      ~ app_name     = "/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> "/bjit-tfassign-ramiza-30254-prd-use1/app_name"
+      ~ feature_flag = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> "/bjit-tfassign-ramiza-30254-prd-use1/feature_flag"
+      ~ log_level    = "/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> "/bjit-tfassign-ramiza-30254-prd-use1/log_level"
+    }
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't guarantee to take exactly these
+actions if you run "terraform apply" now.
+Releasing state lock. This may take a few moments...
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment

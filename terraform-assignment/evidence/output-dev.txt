@@ -1,0 +1,37 @@
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment> terraform output -no-color
+aws_account_id = "982880902163"
+aws_region = "us-east-1"
+cloudwatch_log_group_names = {
+  "app" = "bjit-tfassign-ramiza-30254-dev-app-logs-use1"
+  "worker" = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1"
+}
+dynamodb_table_arn = "arn:aws:dynamodb:us-east-1:982880902163:table/bjit-tfassign-ramiza-30254-dev-config-table-use1"
+dynamodb_table_name = "bjit-tfassign-ramiza-30254-dev-config-table-use1"
+enabled_features = {
+  "cloudwatch_logs" = true
+  "dynamodb" = true
+  "ec2_test" = false
+  "iam_role" = true
+  "lifecycle_rule" = true
+  "prevent_destroy" = false
+  "ssm_parameters" = true
+  "versioning" = false
+}
+environment = "dev"
+iam_policy_arn = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1"
+iam_role_arn = "arn:aws:iam::982880902163:role/bjit-tfassign-ramiza-30254-dev-app-role-use1"
+iam_role_name = "bjit-tfassign-ramiza-30254-dev-app-role-use1"
+name_prefix = "bjit-tfassign-ramiza-30254-dev"
+s3_bucket_arn = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+s3_bucket_name = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+s3_lifecycle_rule_id = "dev-expire-objects"
+s3_versioning_status = "Disabled"
+security_group_id = "sg-0bdde54ec5fecb5e7"
+security_group_ingress_rule_count = 1
+security_group_name = "bjit-tfassign-ramiza-30254-dev-app-sg-use1"
+ssm_parameter_names = {
+  "app_name" = "/bjit-tfassign-ramiza-30254-dev-use1/app_name"
+  "feature_flag" = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag"
+  "log_level" = "/bjit-tfassign-ramiza-30254-dev-use1/log_level"
+}
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment> 

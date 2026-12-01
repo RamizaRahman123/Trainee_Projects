@@ -1,0 +1,33 @@
+== BEFORE restart (2026-11-17T19:07:40Z) ==
+  prometheus: oldest sample for up{job=node} = 2026-11-17 18:54:52Z
+  prometheus: orders created total (last 2h increase) = 3408
+  loki: order-workload log lines in last 2h = 491
+  mailpit: messages in inbox = 2
+  grafana: alert annotations = 3
+
+== docker compose down (volumes kept) && docker compose up -d ==
+ Network observability Removing 
+ Network observability Removed 
+ Container observability-grafana-1 Starting 
+ Container observability-grafana-1 Started 
+
+== AFTER restart (2026-11-17T19:08:11Z) ==
+  prometheus: oldest sample for up{job=node} = 2026-11-17 18:54:52Z
+  prometheus: orders created total (last 2h increase) = 3444
+  loki: order-workload log lines in last 2h = 516
+  mailpit: messages in inbox = 2
+  grafana: alert annotations = 3
+
+DRIVER    VOLUME NAME
+local     observability_grafana-data
+local     observability_loki-data
+local     observability_mailpit-data
+local     observability_prometheus-data
+
+SERVICE         STATUS
+grafana         Up 8 seconds
+loki            Up 29 seconds (healthy)
+mailpit         Up 28 seconds (healthy)
+node-exporter   Up 28 seconds
+order-api       Up 29 seconds (healthy)
+prometheus      Up 28 seconds

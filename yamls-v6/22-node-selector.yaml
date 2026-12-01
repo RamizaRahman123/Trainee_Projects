@@ -1,0 +1,41 @@
+# NODE SELECTOR: schedule these Pods only on nodes labeled as Linux.
+# nodeSelector is the simple equality-only alternative to required node affinity.
+# Create the namespace first if needed:
+#   kubectl create namespace manifest-demo --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl apply -f .\22-node-selector.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-selector-demo
+  namespace: manifest-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-selector-demo
+  template:
+    metadata:
+      labels:
+        app: node-selector-demo
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+      - name: web
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+
+# Check node labels and confirm where the Pods landed:
+#   kubectl get nodes --show-labels
+#   kubectl -n manifest-demo get pods -l app=node-selector-demo -o wide
+# A node must have every key/value in nodeSelector or the Pod stays Pending.
+# Cleanup:
+#   kubectl delete -f .\22-node-selector.yaml

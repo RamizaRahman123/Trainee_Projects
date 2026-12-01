@@ -1,0 +1,77 @@
+# POD AFFINITY: prefer placing web Pods on a node that already runs an anchor Pod.
+# Uses a soft preference, so web Pods can still schedule if no anchor is available.
+# Create the namespace first if needed:
+#   kubectl create namespace manifest-demo --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl apply -f .\20-pod-affinity.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: affinity-anchor
+  namespace: manifest-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: affinity-anchor
+  template:
+    metadata:
+      labels:
+        app: affinity-anchor
+    spec:
+      containers:
+      - name: anchor
+        image: busybox:1.36
+        command: [ "sh", "-c", "sleep 2147483647" ]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 8Mi
+          limits:
+            cpu: 50m
+            memory: 16Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: affinity-web
+  namespace: manifest-demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: affinity-web
+  template:
+    metadata:
+      labels:
+        app: affinity-web
+    spec:
+      affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app: affinity-anchor
+              topologyKey: kubernetes.io/region
+      containers:
+      - name: web
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+
+# Wait for both Deployments and compare their node placements:
+#   kubectl -n manifest-demo rollout status deployment/affinity-anchor --timeout=180s
+#   kubectl -n manifest-demo rollout status deployment/affinity-web --timeout=180s
+#   kubectl -n manifest-demo get pods -o wide
+# Preferred affinity is best-effort; it does not guarantee same-node placement.
+# For a hard placement requirement, use requiredDuringSchedulingIgnoredDuringExecution.
+# Cleanup:
+#   kubectl delete -f .\20-pod-affinity.yaml

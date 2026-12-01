@@ -1,0 +1,83 @@
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment> terraform apply -no-color dev.tfplan
+aws_cloudwatch_log_group.app["worker"]: Creating...
+aws_cloudwatch_log_group.app["app"]: Creating...
+aws_ssm_parameter.app["app_name"]: Creating...
+aws_iam_role.app[0]: Creating...
+aws_ssm_parameter.app["feature_flag"]: Creating...
+aws_ssm_parameter.app["log_level"]: Creating...
+aws_security_group.app: Creating...
+aws_dynamodb_table.config[0]: Creating...
+aws_s3_bucket.app[0]: Creating...
+aws_ssm_parameter.app["feature_flag"]: Creation complete after 2s [id=/bjit-tfassign-ramiza-30254-dev-use1/feature_flag]
+aws_ssm_parameter.app["app_name"]: Creation complete after 2s [id=/bjit-tfassign-ramiza-30254-dev-use1/app_name]
+aws_ssm_parameter.app["log_level"]: Creation complete after 2s [id=/bjit-tfassign-ramiza-30254-dev-use1/log_level]
+aws_cloudwatch_log_group.app["app"]: Creation complete after 2s [id=bjit-tfassign-ramiza-30254-dev-app-logs-use1]
+aws_cloudwatch_log_group.app["worker"]: Creation complete after 2s [id=bjit-tfassign-ramiza-30254-dev-worker-logs-use1]
+aws_iam_role.app[0]: Creation complete after 2s [id=bjit-tfassign-ramiza-30254-dev-app-role-use1]
+aws_security_group.app: Creation complete after 6s [id=sg-0bdde54ec5fecb5e7]
+aws_s3_bucket.app[0]: Creation complete after 7s [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_public_access_block.app: Creating...
+aws_s3_bucket_ownership_controls.app: Creating...
+aws_s3_bucket_versioning.app: Creating...
+aws_s3_bucket_server_side_encryption_configuration.app: Creating...
+aws_s3_bucket_public_access_block.app: Creation complete after 2s [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_ownership_controls.app: Creation complete after 2s [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_server_side_encryption_configuration.app: Creation complete after 2s [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_versioning.app: Creation complete after 2s [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_lifecycle_configuration.app[0]: Creating...
+aws_dynamodb_table.config[0]: Still creating... [00m10s elapsed]
+aws_dynamodb_table.config[0]: Creation complete after 17s [id=bjit-tfassign-ramiza-30254-dev-config-table-use1]
+data.aws_iam_policy_document.app[0]: Reading...
+data.aws_iam_policy_document.app[0]: Read complete after 0s [id=2983457532]
+aws_iam_policy.app[0]: Creating...
+aws_iam_policy.app[0]: Creation complete after 1s [id=arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1]
+aws_iam_role_policy_attachment.app[0]: Creating...
+aws_iam_role_policy_attachment.app[0]: Creation complete after 1s [id=bjit-tfassign-ramiza-30254-dev-app-role-use1-20261027050149532500000001]
+aws_s3_bucket_lifecycle_configuration.app[0]: Still creating... [00m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.app[0]: Still creating... [00m20s elapsed]
+aws_s3_bucket_lifecycle_configuration.app[0]: Still creating... [00m30s elapsed]
+aws_s3_bucket_lifecycle_configuration.app[0]: Still creating... [00m40s elapsed]
+aws_s3_bucket_lifecycle_configuration.app[0]: Still creating... [00m50s elapsed]
+aws_s3_bucket_lifecycle_configuration.app[0]: Creation complete after 59s [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 16 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+aws_account_id = "982880902163"
+aws_region = "us-east-1"
+cloudwatch_log_group_names = {
+  "app" = "bjit-tfassign-ramiza-30254-dev-app-logs-use1"
+  "worker" = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1"
+}
+dynamodb_table_arn = "arn:aws:dynamodb:us-east-1:982880902163:table/bjit-tfassign-ramiza-30254-dev-config-table-use1"
+dynamodb_table_name = "bjit-tfassign-ramiza-30254-dev-config-table-use1"
+enabled_features = {
+  "cloudwatch_logs" = true
+  "dynamodb" = true
+  "ec2_test" = false
+  "iam_role" = true
+  "lifecycle_rule" = true
+  "prevent_destroy" = false
+  "ssm_parameters" = true
+  "versioning" = false
+}
+environment = "dev"
+iam_policy_arn = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1"
+iam_role_arn = "arn:aws:iam::982880902163:role/bjit-tfassign-ramiza-30254-dev-app-role-use1"
+iam_role_name = "bjit-tfassign-ramiza-30254-dev-app-role-use1"
+name_prefix = "bjit-tfassign-ramiza-30254-dev"
+s3_bucket_arn = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+s3_bucket_name = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+s3_lifecycle_rule_id = "dev-expire-objects"
+s3_versioning_status = "Disabled"
+security_group_id = "sg-0bdde54ec5fecb5e7"
+security_group_ingress_rule_count = 1
+security_group_name = "bjit-tfassign-ramiza-30254-dev-app-sg-use1"
+ssm_parameter_names = {
+  "app_name" = "/bjit-tfassign-ramiza-30254-dev-use1/app_name"
+  "feature_flag" = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag"
+  "log_level" = "/bjit-tfassign-ramiza-30254-dev-use1/log_level"
+}
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment>

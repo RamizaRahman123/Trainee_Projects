@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: ns-auth
+data:
+  SESSION_TTL: "3600"
+  AUTH_MODE: "oidc"
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-cgf-app
+  namespace: ns-auth
+  labels:
+    app: caddy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: caddy
+  template:
+    metadata:
+      labels:
+        app: caddy
+    spec:
+      containers:
+      - name: caddy
+        image: caddy:2.8
+        ports:
+        - containerPort: 80
+        env:
+        # Define the environment variable
+        - name: Auth
+          valueFrom:
+            configMapKeyRef:
+              name: auth-config           # The ConfigMap this value comes from.
+              key: SESSION_TTL # The key to fetch
+        - name: Auth
+          valueFrom:
+            configMapKeyRef:
+              name: auth-config           # The ConfigMap this value comes from.
+              key: AUTH_MODE # The key to fetch

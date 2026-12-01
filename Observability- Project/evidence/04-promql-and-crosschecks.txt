@@ -1,0 +1,66 @@
+
+== Prometheus targets ==
+  job=loki        instance=loki:3100              health=up    lastScrape=2026-11-17T19:20:44
+  job=node        instance=ubuntu-host            health=up    lastScrape=2026-11-17T19:20:52
+  job=order-api   instance=order-api:8000         health=up    lastScrape=2026-11-17T19:20:47
+  job=prometheus  instance=localhost:9090         health=up    lastScrape=2026-11-17T19:20:46
+
+== PromQL results (2026-11-17T19:20:55Z) ==
+
+  [1_cpu_percent]
+  100 * (1 - avg(rate(node_cpu_seconds_total{job="node",mode="idle"}[1m])))
+  => {} 12.455555555554598 
+
+  [2_ram_percent]
+  100 * (1 - node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"})
+  => {'instance': 'ubuntu-host', 'job': 'node'} 36.51866092064594 
+
+  [3_app_requests_per_second]
+  sum(rate(http_requests_total{job="order-api"}[1m]))
+  => {} 0.8444444444444443 
+
+  [4_app_5xx_error_ratio]
+  sum(rate(http_requests_total{job="order-api",status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total{job="order-api"}[5m])), 1e-9)
+  => {} 0.017167381974248927 
+
+  [5_app_p95_latency_seconds]
+  histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="order-api"}[5m])))
+  => {} 0.04479910714285714 
+
+  [6_disk_root_used_percent]
+  100 * (1 - node_filesystem_avail_bytes{job="node",mountpoint="/"} / node_filesystem_size_bytes{job="node",mountpoint="/"})
+  => {'device': '/dev/root', 'fstype': 'ext4', 'instance': 'ubuntu-host', 'job': 'node', 'mountpoint': '/'} 33.227071640137495 
+
+  [7_network_rx_bytes_per_second]
+  sum(rate(node_network_receive_bytes_total{job="node",device!~"lo|veth.*|cali.*|vxlan.*|docker.*|br-.*"}[1m]))
+  => {} 2838.244444444444 
+
+  [8_uptime_seconds]
+  node_time_seconds{job="node"} - node_boot_time_seconds{job="node"}
+  => {'instance': 'ubuntu-host', 'job': 'node'} 12113.935135602951 
+
+  [9_app_failure_ratio_all]
+  sum(rate(http_requests_total{job="order-api",outcome="failure"}[5m])) / clamp_min(sum(rate(http_requests_total{job="order-api"}[5m])), 1e-9)
+  => {} 0.060085836909871244 
+
+== Cross-check 1: RAM (Prometheus vs free) ==
+                 total        used        free      shared  buff/cache   available
+  Mem:      8153952256  3006881792   963489792     4239360  4522110976  5147070464
+  Swap:              0           0           0
+  Prometheus: total=7.59 GiB available=4.82 GiB used%=36.5
+  free -b   : total=7.59 GiB available=4.79 GiB used%=36.9
+  difference in used%: 0.36 pp (sampling time difference only)
+
+== Cross-check 2: Root filesystem (Prometheus vs df) ==
+  Filesystem       1B-blocks        Used   Available Use% Mounted on
+  /dev/root      40483942400 13434871808 27032293376  34% /
+  Prometheus: size=37.70 GiB avail=25.18 GiB used%=33.2
+  df        : size=37.70 GiB avail=25.18 GiB used%=33.2 (df Use% column=34%)
+
+== Cross-check 3: Uptime (Prometheus vs uptime / /proc/uptime) ==
+   19:20:55 up  3:21,  3 users,  load average: 0.25, 0.73, 0.76
+  Prometheus uptime=3.365 h   /proc/uptime=3.366 h
+
+== Cross-check 4: CPU cores and load (Prometheus vs nproc / uptime) ==
+  nproc=2  Prometheus cores=2
+  /proc/loadavg: 0.25 0.73 0.76   Prometheus node_load1=0.25

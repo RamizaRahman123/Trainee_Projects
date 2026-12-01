@@ -1,0 +1,47 @@
+
+== Stopping order-api to simulate an outage (2026-11-17T19:03:14Z) ==
+ Container observability-order-api-1 Stopping 
+ Container observability-order-api-1 Stopped 
+  waiting up to 300s for rule 'OrderApiTargetDown' -> firing and a new e-mail ("FIRING] OrderApiTargetDown")
+  t+  0s  rule=inactive   mails(FIRING] OrderApiTargetDown)=0
+  t+ 15s  rule=inactive   mails(FIRING] OrderApiTargetDown)=0
+  t+ 30s  rule=pending    mails(FIRING] OrderApiTargetDown)=0
+  t+ 45s  rule=pending    mails(FIRING] OrderApiTargetDown)=0
+  t+ 60s  rule=pending    mails(FIRING] OrderApiTargetDown)=0
+  t+ 75s  rule=pending    mails(FIRING] OrderApiTargetDown)=0
+  t+ 90s  rule=firing     mails(FIRING] OrderApiTargetDown)=0
+  t+105s  rule=firing     mails(FIRING] OrderApiTargetDown)=0
+  t+121s  rule=firing     mails(FIRING] OrderApiTargetDown)=1
+
+== Latest e-mail in test inbox (http://127.0.0.1:8025) ==
+  Date   : 2026-11-17T19:05:05.023Z
+  From   : grafana-alerts@observability.local
+  To     : oncall@observability.local
+  Subject: [FIRING] OrderApiTargetDown (1 alert)
+  Snippet: 1 firing alert instance 📁 Observability Alerts › OrderApiTargetDown 🔥 1 firing instances Firing OrderApiTargetDown View alert Summary Order API scrape target is DOWN Description Prometheus has...
+
+== Recovering: starting order-api (2026-11-17T19:05:16Z) ==
+ Container observability-order-api-1 Starting 
+ Container observability-order-api-1 Started 
+  waiting up to 300s for rule 'OrderApiTargetDown' -> inactive and a new e-mail ("RESOLVED] OrderApiTargetDown")
+  t+  0s  rule=firing     mails(RESOLVED] OrderApiTargetDown)=0
+  t+ 15s  rule=firing     mails(RESOLVED] OrderApiTargetDown)=0
+  t+ 30s  rule=inactive   mails(RESOLVED] OrderApiTargetDown)=0
+  t+ 45s  rule=inactive   mails(RESOLVED] OrderApiTargetDown)=0
+  t+ 61s  rule=inactive   mails(RESOLVED] OrderApiTargetDown)=0
+  t+ 76s  rule=inactive   mails(RESOLVED] OrderApiTargetDown)=0
+  t+ 91s  rule=inactive   mails(RESOLVED] OrderApiTargetDown)=0
+  t+106s  rule=inactive   mails(RESOLVED] OrderApiTargetDown)=0
+  t+121s  rule=inactive   mails(RESOLVED] OrderApiTargetDown)=1
+
+== Latest e-mail in test inbox (http://127.0.0.1:8025) ==
+  Date   : 2026-11-17T19:07:05.017Z
+  From   : grafana-alerts@observability.local
+  To     : oncall@observability.local
+  Subject: [RESOLVED] OrderApiTargetDown (1 alert)
+  Snippet: 1 resolved alert instance 📁 Observability Alerts › OrderApiTargetDown ✅ 1 resolved instances Resolved OrderApiTargetDown View alert Summary Order API scrape target is DOWN Description Prometheu...
+
+== Alert state history (Grafana annotations) ==
+  2026-11-17 19:03:30Z  OrderApiTargetDown           Normal -> Pending
+  2026-11-17 19:04:30Z  OrderApiTargetDown          Pending -> Alerting
+  2026-11-17 19:05:30Z  OrderApiTargetDown         Alerting -> Normal

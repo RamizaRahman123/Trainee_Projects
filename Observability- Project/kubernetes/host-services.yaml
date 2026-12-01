@@ -1,0 +1,65 @@
+# Cluster -> host networking.
+#
+# Loki and the Order API run in Docker Compose on the Ubuntu host, outside MicroK8s.
+# Compose publishes them on PRIVATE_BIND_IP (docker0 address 172.17.0.1 by default), a
+# host-local address that pods can reach via the Calico host route. These selector-less
+# Services + EndpointSlices give that address a stable in-cluster DNS name, so Alloy and
+# the workload never hard-code an IP:
+#
+#   Alloy pod --> loki-gateway.monitoring.svc:3100 --> 172.17.0.1:3100 --> loki container
+#   worker pod --> order-api.order-workload.svc:8000 --> 172.17.0.1:8000 --> order-api container
+#
+# If you change PRIVATE_BIND_IP in .env, change the addresses below too.
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki-gateway
+  namespace: monitoring
+spec:
+  ports:
+    - name: http
+      port: 3100
+      targetPort: 3100
+      protocol: TCP
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: loki-gateway-host
+  namespace: monitoring
+  labels:
+    kubernetes.io/service-name: loki-gateway
+addressType: IPv4
+ports:
+  - name: http
+    port: 3100
+    protocol: TCP
+endpoints:
+  - addresses: ["172.17.0.1"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-api
+  namespace: order-workload
+spec:
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: order-api-host
+  namespace: order-workload
+  labels:
+    kubernetes.io/service-name: order-api
+addressType: IPv4
+ports:
+  - name: http
+    port: 8000
+    protocol: TCP
+endpoints:
+  - addresses: ["172.17.0.1"]

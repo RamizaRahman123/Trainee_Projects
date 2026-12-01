@@ -1,0 +1,81 @@
+
+== Sample responses ==
+GET  /health                  -> {"status":"ok","version":"1.0.0"}
+ [200]
+POST /api/orders (valid)      -> {"category":"books","created_at":"2026-11-17T19:00:16Z","id":"7a633c4f","item":"demo-book","price":12.5,"quantity":1}
+ [201]
+POST /api/orders (invalid)    -> {"details":["'item' must be a non-empty string","'quantity' must be an integer between 1 and 1000"],"error":"validation failed"}
+ [400]
+POST /api/orders (failure)    -> {"error":"internal error while processing order"}
+ [500]
+
+== BEFORE ==
+  http_requests_total (POST /api/orders):
+    http_requests_total{endpoint="/api/orders",method="POST",outcome="success",status="201"} 150.0
+    http_requests_total{endpoint="/api/orders",method="GET",outcome="success",status="200"} 16.0
+    http_requests_total{endpoint="/api/orders",method="POST",outcome="failure",status="400"} 11.0
+    http_requests_total{endpoint="/api/orders",method="POST",outcome="failure",status="500"} 3.0
+  business counters:
+    orders_created_total{category="electronics"} 38.0
+    orders_created_total{category="grocery"} 43.0
+    orders_created_total{category="books"} 33.0
+    orders_created_total{category="clothing"} 36.0
+    orders_failed_total{reason="validation"} 11.0
+    orders_failed_total{reason="internal_error"} 3.0
+  latency histogram (POST /api/orders) — selected buckets:
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.05",method="POST"} 164.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.1",method="POST"} 164.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.5",method="POST"} 164.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="1.0",method="POST"} 164.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="+Inf",method="POST"} 164.0
+    http_request_duration_seconds_count{endpoint="/api/orders",method="POST"} 164.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.05",method="GET"} 16.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.1",method="GET"} 16.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.5",method="GET"} 16.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="1.0",method="GET"} 16.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="+Inf",method="GET"} 16.0
+    http_request_duration_seconds_count{endpoint="/api/orders",method="GET"} 16.0
+
+== Normal traffic: 20 orders at ~2 req/s ==
+     20 201
+
+== Burst traffic: 8 parallel clients for 30s ==
+   3011 201
+
+== Controlled failure: 30 requests with X-Simulate-Failure: true (expect HTTP 500) ==
+     30 500
+
+== Invalid payloads: 10 requests (expect HTTP 400) ==
+     10 400
+
+== Slow requests: 20 orders with +400 ms artificial latency ==
+     20 201
+
+== AFTER ==
+  http_requests_total (POST /api/orders):
+    http_requests_total{endpoint="/api/orders",method="POST",outcome="success",status="201"} 3235.0
+    http_requests_total{endpoint="/api/orders",method="GET",outcome="success",status="200"} 19.0
+    http_requests_total{endpoint="/api/orders",method="POST",outcome="failure",status="400"} 23.0
+    http_requests_total{endpoint="/api/orders",method="POST",outcome="failure",status="500"} 34.0
+  business counters:
+    orders_created_total{category="electronics"} 832.0
+    orders_created_total{category="grocery"} 837.0
+    orders_created_total{category="books"} 767.0
+    orders_created_total{category="clothing"} 799.0
+    orders_failed_total{reason="validation"} 23.0
+    orders_failed_total{reason="internal_error"} 34.0
+  latency histogram (POST /api/orders) — selected buckets:
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.05",method="POST"} 3272.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.1",method="POST"} 3272.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.5",method="POST"} 3292.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="1.0",method="POST"} 3292.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="+Inf",method="POST"} 3292.0
+    http_request_duration_seconds_count{endpoint="/api/orders",method="POST"} 3292.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.05",method="GET"} 19.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.1",method="GET"} 19.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="0.5",method="GET"} 19.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="1.0",method="GET"} 19.0
+    http_request_duration_seconds_bucket{endpoint="/api/orders",le="+Inf",method="GET"} 19.0
+    http_request_duration_seconds_count{endpoint="/api/orders",method="GET"} 19.0
+
+Prometheus scrapes every 15s; dashboard rates update within ~30-60s.

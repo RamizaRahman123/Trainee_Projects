@@ -1,0 +1,30 @@
+
+== Sending traffic with ~30% simulated failures (2026-11-17T19:09:06Z) ==
+  waiting up to 330s for rule 'OrderApiHighErrorRate' -> firing and a new e-mail ("FIRING] OrderApiHighErrorRate")
+  t+  1s  rule=inactive   mails(FIRING] OrderApiHighErrorRate)=0
+  t+ 16s  rule=inactive   mails(FIRING] OrderApiHighErrorRate)=0
+  t+ 31s  rule=pending    mails(FIRING] OrderApiHighErrorRate)=0
+  t+ 46s  rule=pending    mails(FIRING] OrderApiHighErrorRate)=0
+  t+ 61s  rule=pending    mails(FIRING] OrderApiHighErrorRate)=0
+  t+ 76s  rule=pending    mails(FIRING] OrderApiHighErrorRate)=0
+  t+ 91s  rule=pending    mails(FIRING] OrderApiHighErrorRate)=0
+  t+106s  rule=pending    mails(FIRING] OrderApiHighErrorRate)=0
+  t+121s  rule=pending    mails(FIRING] OrderApiHighErrorRate)=0
+  t+136s  rule=pending    mails(FIRING] OrderApiHighErrorRate)=0
+  t+151s  rule=firing     mails(FIRING] OrderApiHighErrorRate)=0
+  t+166s  rule=firing     mails(FIRING] OrderApiHighErrorRate)=0
+  t+182s  rule=firing     mails(FIRING] OrderApiHighErrorRate)=1
+
+== Latest e-mail in test inbox (http://127.0.0.1:8025) ==
+  Date   : 2026-11-17T19:12:00.025Z
+  From   : grafana-alerts@observability.local
+  To     : oncall@observability.local
+  Subject: [FIRING] OrderApiHighErrorRate (1 alert)
+  Snippet: 1 firing alert instance 📁 Observability Alerts › OrderApiHighErrorRate 🔥 1 firing instances Firing OrderApiHighErrorRate View alert Summary Order API 5xx error rate is 30.37% Description More ...
+
+== Alert state history (Grafana annotations) ==
+  2026-11-17 19:03:30Z  OrderApiTargetDown           Normal -> Pending
+  2026-11-17 19:04:30Z  OrderApiTargetDown          Pending -> Alerting
+  2026-11-17 19:05:30Z  OrderApiTargetDown         Alerting -> Normal
+  2026-11-17 19:09:30Z  OrderApiHighErrorRate        Normal -> Pending
+  2026-11-17 19:11:30Z  OrderApiHighErrorRate       Pending -> Alerting

@@ -1,0 +1,121 @@
+# PROBES: readiness controls Service traffic; liveness restarts the container.
+# All resources use manifest-demo. Create the namespace first if needed:
+#   kubectl create namespace manifest-demo --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl apply -f .\19-health-probes.yaml
+#
+# Readiness failure: Pod becomes NotReady, is excluded from normal Service
+# traffic, but the container keeps running (no restart caused by readiness).
+# Liveness failure: kubelet restarts the container after failureThreshold failures.
+# Independent endpoints let you demonstrate each behavior separately.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe-demo
+  namespace: manifest-demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: probe-demo
+  template:
+    metadata:
+      labels:
+        app: probe-demo
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+      - name: web
+        image: busybox:1.36-v2
+        command:
+        - sh
+        - -ec
+        - |
+          mkdir -p /www
+          echo "Probe demo: application is serving" > /www/index.html
+          echo "alive" > /www/live
+          echo "ready" > /www/ready
+          exec httpd -f -p 80 -h /www
+        ports:
+        - containerPort: 80
+        livenessProbe:
+          httpGet:
+            path: /live
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 1
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 80
+          initialDelaySeconds: 2
+          periodSeconds: 2
+          timeoutSeconds: 1
+          failureThreshold: 1
+          successThreshold: 1
+        resources:
+          requests:
+            cpu: 25m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe-demo
+  namespace: manifest-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: probe-demo
+  ports:
+  - port: 80
+    targetPort: 80
+
+# Wait for readiness, then watch in a separate terminal:
+#   kubectl -n manifest-demo rollout status deployment/probe-demo --timeout=180s
+#   kubectl -n manifest-demo get pods -l app=probe-demo -w
+#   kubectl -n manifest-demo get endpointslices -l kubernetes.io/service-name=probe-demo -o yaml
+# Inspect endpoints[].conditions.ready in the EndpointSlice output.
+#
+# 1. Fail READINESS only by removing its HTTP endpoint:
+#   kubectl -n manifest-demo exec deployment/probe-demo -- rm /www/ready
+# After a probe cycle: READY becomes 0/1; RESTARTS does not increase.
+#   kubectl -n manifest-demo get pods -l app=probe-demo
+#   kubectl -n manifest-demo get endpointslices -l kubernetes.io/service-name=probe-demo -o yaml
+#   kubectl -n manifest-demo describe pods -l app=probe-demo
+# The process and root page still work; exec bypasses Service readiness routing:
+#   kubectl -n manifest-demo exec deployment/probe-demo -- wget -q -O - http://127.0.0.1/
+# Restore readiness (cp works in both Bash and PowerShell without shell redirection):
+#   kubectl -n manifest-demo exec deployment/probe-demo -- cp /www/live /www/ready
+# After the next successful readiness probe: READY returns to 1/1.
+#
+# 2. Fail LIVENESS only:
+#   kubectl -n manifest-demo exec deployment/probe-demo -- rm /www/live
+# After roughly 10-15 seconds of failures plus restart time, RESTARTS increases.
+# Readiness may remain true until restart: the probes check different endpoints.
+# Startup recreates BOTH files, so the restarted container becomes healthy again.
+#   kubectl -n manifest-demo get pods -l app=probe-demo
+#   kubectl -n manifest-demo describe pods -l app=probe-demo
+# Look for "Liveness probe failed" and "Killing" events.
+#   kubectl -n manifest-demo get events --sort-by=.lastTimestamp
+#
+# Do not use port-forward to prove readiness filtering; it connects directly
+# to a selected Pod. EndpointSlice ready conditions show the Service eligibility.
+# A startupProbe is useful for slow-starting applications; this fast demo uses
+# initialDelaySeconds instead. Avoid liveness checks on external dependencies.
+# Cleanup:
+#   kubectl delete -f .\19-health-probes.yaml
+readinessProbe:
+  exec:
+    command:
+    - sh
+    - -c
+    - pg_isready -h postgres-service -p 5432 -U appuser
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3

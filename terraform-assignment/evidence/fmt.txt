@@ -1,0 +1,2 @@
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment> terraform fmt -recursive; "exit code: $LASTEXITCODE"
+exit code: 0

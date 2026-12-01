@@ -1,0 +1,648 @@
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment> terraform destroy -no-color "-var-file=envs/dev.tfvars"
+data.aws_partition.current: Reading...
+aws_ssm_parameter.app["log_level"]: Refreshing state... [id=/bjit-tfassign-ramiza-30254-dev-use1/log_level]
+data.aws_iam_policy_document.assume_role[0]: Reading...
+aws_cloudwatch_log_group.app["app"]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-logs-use1]
+aws_ssm_parameter.app["app_name"]: Refreshing state... [id=/bjit-tfassign-ramiza-30254-dev-use1/app_name]
+data.aws_caller_identity.current: Reading...
+aws_cloudwatch_log_group.app["worker"]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-worker-logs-use1]
+aws_ssm_parameter.app["feature_flag"]: Refreshing state... [id=/bjit-tfassign-ramiza-30254-dev-use1/feature_flag]
+aws_s3_bucket.app[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+data.aws_iam_policy_document.assume_role[0]: Read complete after 0s [id=3651857230]
+data.aws_partition.current: Read complete after 0s [id=aws]
+aws_dynamodb_table.config[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-config-table-use1]
+data.aws_vpc.default[0]: Reading...
+aws_iam_role.app[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-role-use1]
+data.aws_caller_identity.current: Read complete after 0s [id=982880902163]
+data.aws_vpc.default[0]: Read complete after 3s [id=vpc-0a0975c6f975b832d]
+aws_security_group.app: Refreshing state... [id=sg-0bdde54ec5fecb5e7]
+aws_s3_bucket_versioning.app: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_ownership_controls.app: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_public_access_block.app: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_server_side_encryption_configuration.app: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+data.aws_iam_policy_document.app[0]: Reading...
+data.aws_iam_policy_document.app[0]: Read complete after 0s [id=2983457532]
+aws_iam_policy.app[0]: Refreshing state... [id=arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1]
+aws_iam_role_policy_attachment.app[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-role-use1-20261027050149532500000001]
+aws_s3_bucket_lifecycle_configuration.app[0]: Refreshing state... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are
+indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_cloudwatch_log_group.app["app"] will be destroyed
+  - resource "aws_cloudwatch_log_group" "app" {
+      - arn               = "arn:aws:logs:us-east-1:982880902163:log-group:bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> null
+      - id                = "bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> null
+      - log_group_class   = "STANDARD" -> null
+      - name              = "bjit-tfassign-ramiza-30254-dev-app-logs-use1" -> null
+      - retention_in_days = 7 -> null
+      - skip_destroy      = false -> null
+      - tags              = {
+          - "Name" = "bjit-tfassign-ramiza-30254-dev-app-logs-use1"
+        } -> null
+      - tags_all          = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-app-logs-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_cloudwatch_log_group.app["worker"] will be destroyed
+  - resource "aws_cloudwatch_log_group" "app" {
+      - arn               = "arn:aws:logs:us-east-1:982880902163:log-group:bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> null
+      - id                = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> null
+      - log_group_class   = "STANDARD" -> null
+      - name              = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1" -> null
+      - retention_in_days = 7 -> null
+      - skip_destroy      = false -> null
+      - tags              = {
+          - "Name" = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1"
+        } -> null
+      - tags_all          = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_dynamodb_table.config[0] will be destroyed
+  - resource "aws_dynamodb_table" "config" {
+      - arn                         = "arn:aws:dynamodb:us-east-1:982880902163:table/bjit-tfassign-ramiza-30254-dev-config-table-use1" -> null
+      - billing_mode                = "PAY_PER_REQUEST" -> null
+      - deletion_protection_enabled = false -> null
+      - hash_key                    = "id" -> null
+      - id                          = "bjit-tfassign-ramiza-30254-dev-config-table-use1" -> null
+      - name                        = "bjit-tfassign-ramiza-30254-dev-config-table-use1" -> null
+      - read_capacity               = 0 -> null
+      - stream_enabled              = false -> null
+      - table_class                 = "STANDARD" -> null
+      - tags                        = {
+          - "Name" = "bjit-tfassign-ramiza-30254-dev-config-table-use1"
+        } -> null
+      - tags_all                    = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-config-table-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+      - write_capacity              = 0 -> null
+        # (3 unchanged attributes hidden)
+
+      - attribute {
+          - name = "id" -> null
+          - type = "S" -> null
+        }
+
+      - point_in_time_recovery {
+          - enabled                 = false -> null
+          - recovery_period_in_days = 0 -> null
+        }
+
+      - ttl {
+          - enabled        = false -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # aws_iam_policy.app[0] will be destroyed
+  - resource "aws_iam_policy" "app" {
+      - arn              = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> null
+      - attachment_count = 1 -> null
+      - description      = "Least-privilege access to bjit-tfassign-ramiza-30254-dev resources" -> null
+      - id               = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> null
+      - name             = "bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> null
+      - path             = "/" -> null
+      - policy           = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action   = "s3:ListBucket"
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+                      - Sid      = "S3ListAppBucket"
+                    },
+                  - {
+                      - Action   = [
+                          - "s3:PutObject",
+                          - "s3:GetObject",
+                          - "s3:DeleteObject",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1/*"
+                      - Sid      = "S3ObjectAccessAppBucket"
+                    },
+                  - {
+                      - Action   = [
+                          - "dynamodb:UpdateItem",
+                          - "dynamodb:Query",
+                          - "dynamodb:PutItem",
+                          - "dynamodb:GetItem",
+                          - "dynamodb:DeleteItem",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:dynamodb:us-east-1:982880902163:table/bjit-tfassign-ramiza-30254-dev-config-table-use1"
+                      - Sid      = "DynamoDBConfigTableAccess"
+                    },
+                  - {
+                      - Action   = [
+                          - "ssm:GetParametersByPath",
+                          - "ssm:GetParameters",
+                          - "ssm:GetParameter",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-dev-use1/*"
+                      - Sid      = "SSMReadAppParameters"
+                    },
+                  - {
+                      - Action   = [
+                          - "logs:PutLogEvents",
+                          - "logs:CreateLogStream",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = [
+                          - "arn:aws:logs:us-east-1:982880902163:log-group:bjit-tfassign-ramiza-30254-dev-worker-logs-use1:*",
+                          - "arn:aws:logs:us-east-1:982880902163:log-group:bjit-tfassign-ramiza-30254-dev-app-logs-use1:*",
+                        ]
+                      - Sid      = "CloudWatchLogsWrite"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - policy_id        = "ANPA6JWCELQJ4RRYZQEII" -> null
+      - tags             = {
+          - "Name" = "bjit-tfassign-ramiza-30254-dev-app-policy-use1"
+        } -> null
+      - tags_all         = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-app-policy-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_iam_role.app[0] will be destroyed
+  - resource "aws_iam_role" "app" {
+      - arn                   = "arn:aws:iam::982880902163:role/bjit-tfassign-ramiza-30254-dev-app-role-use1" -> null
+      - assume_role_policy    = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "sts:AssumeRole"
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - Service = "ec2.amazonaws.com"
+                        }
+                      - Sid       = "AllowServiceAssumeRole"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - create_date           = "2026-10-27T05:01:31Z" -> null
+      - description           = "Least-privilege demo role for bjit-tfassign-ramiza-30254-dev" -> null
+      - force_detach_policies = false -> null
+      - id                    = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> null
+      - managed_policy_arns   = [
+          - "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1",
+        ] -> null
+      - max_session_duration  = 3600 -> null
+      - name                  = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> null
+      - path                  = "/" -> null
+      - tags                  = {
+          - "Name" = "bjit-tfassign-ramiza-30254-dev-app-role-use1"
+        } -> null
+      - tags_all              = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-app-role-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+      - unique_id             = "AROA6JWCELQJUR2K72TCF" -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_iam_role_policy_attachment.app[0] will be destroyed
+  - resource "aws_iam_role_policy_attachment" "app" {
+      - id         = "bjit-tfassign-ramiza-30254-dev-app-role-use1-20261027050149532500000001" -> null
+      - policy_arn = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> null
+      - role       = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> null
+    }
+
+  # aws_s3_bucket.app[0] will be destroyed
+  - resource "aws_s3_bucket" "app" {
+      - arn                         = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - bucket                      = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - bucket_domain_name          = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1.s3.amazonaws.com" -> null
+      - bucket_regional_domain_name = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1.s3.us-east-1.amazonaws.com" -> null
+      - force_destroy               = true -> null
+      - hosted_zone_id              = "Z3AQBSTGFYJSTF" -> null
+      - id                          = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - object_lock_enabled         = false -> null
+      - region                      = "us-east-1" -> null
+      - request_payer               = "BucketOwner" -> null
+      - tags                        = {
+          - "Name" = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+        } -> null
+      - tags_all                    = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+        # (3 unchanged attributes hidden)
+
+      - grant {
+          - id          = "3f6476c708fcfc951666a96caa708976d426ef658dfd156222786a8c12879a65" -> null
+          - permissions = [
+              - "FULL_CONTROL",
+            ] -> null
+          - type        = "CanonicalUser" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - lifecycle_rule {
+          - abort_incomplete_multipart_upload_days = 0 -> null
+          - enabled                                = true -> null
+          - id                                     = "dev-expire-objects" -> null
+          - tags                                   = {} -> null
+            # (1 unchanged attribute hidden)
+
+          - expiration {
+              - days                         = 7 -> null
+              - expired_object_delete_marker = false -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+
+      - server_side_encryption_configuration {
+          - rule {
+              - bucket_key_enabled = false -> null
+
+              - apply_server_side_encryption_by_default {
+                  - sse_algorithm     = "AES256" -> null
+                    # (1 unchanged attribute hidden)
+                }
+            }
+        }
+
+      - versioning {
+          - enabled    = false -> null
+          - mfa_delete = false -> null
+        }
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.app[0] will be destroyed
+  - resource "aws_s3_bucket_lifecycle_configuration" "app" {
+      - bucket                                 = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - id                                     = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - transition_default_minimum_object_size = "all_storage_classes_128K" -> null
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - id     = "dev-expire-objects" -> null
+          - status = "Enabled" -> null
+            # (1 unchanged attribute hidden)
+
+          - expiration {
+              - days                         = 7 -> null
+              - expired_object_delete_marker = false -> null
+            }
+
+          - filter {
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_ownership_controls.app will be destroyed
+  - resource "aws_s3_bucket_ownership_controls" "app" {
+      - bucket = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - id     = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+
+      - rule {
+          - object_ownership = "BucketOwnerEnforced" -> null
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.app will be destroyed
+  - resource "aws_s3_bucket_public_access_block" "app" {
+      - block_public_acls       = true -> null
+      - block_public_policy     = true -> null
+      - bucket                  = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - id                      = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - ignore_public_acls      = true -> null
+      - restrict_public_buckets = true -> null
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.app will be destroyed
+  - resource "aws_s3_bucket_server_side_encryption_configuration" "app" {
+      - bucket                = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - id                    = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - bucket_key_enabled = false -> null
+
+          - apply_server_side_encryption_by_default {
+              - sse_algorithm     = "AES256" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.app will be destroyed
+  - resource "aws_s3_bucket_versioning" "app" {
+      - bucket                = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+      - id                    = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+        # (1 unchanged attribute hidden)
+
+      - versioning_configuration {
+          - status     = "Disabled" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # aws_security_group.app will be destroyed
+  - resource "aws_security_group" "app" {
+      - arn                    = "arn:aws:ec2:us-east-1:982880902163:security-group/sg-0bdde54ec5fecb5e7" -> null
+      - description            = "App security group for bjit-tfassign-ramiza-30254-dev" -> null
+      - egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "Outbound traffic"
+              - from_port        = 0
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "-1"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 0
+            },
+        ] -> null
+      - id                     = "sg-0bdde54ec5fecb5e7" -> null
+      - ingress                = [
+          - {
+              - cidr_blocks      = [
+                  - "10.0.0.0/16",
+                ]
+              - description      = "HTTPS from internal network"
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 443
+            },
+        ] -> null
+      - name                   = "bjit-tfassign-ramiza-30254-dev-app-sg-use1" -> null
+      - owner_id               = "982880902163" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name" = "bjit-tfassign-ramiza-30254-dev-app-sg-use1"
+        } -> null
+      - tags_all               = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "bjit-tfassign-ramiza-30254-dev-app-sg-use1"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+      - vpc_id                 = "vpc-0a0975c6f975b832d" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.app["app_name"] will be destroyed
+  - resource "aws_ssm_parameter" "app" {
+      - arn             = "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> null
+      - data_type       = "text" -> null
+      - description     = "app_name for bjit-tfassign-ramiza-30254-dev" -> null
+      - id              = "/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> null
+      - name            = "/bjit-tfassign-ramiza-30254-dev-use1/app_name" -> null
+      - tags            = {
+          - "Name" = "/bjit-tfassign-ramiza-30254-dev-use1/app_name"
+        } -> null
+      - tags_all        = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/app_name"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "String" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 1 -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_ssm_parameter.app["feature_flag"] will be destroyed
+  - resource "aws_ssm_parameter" "app" {
+      - arn             = "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> null
+      - data_type       = "text" -> null
+      - description     = "feature_flag for bjit-tfassign-ramiza-30254-dev" -> null
+      - id              = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> null
+      - name            = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag" -> null
+      - tags            = {
+          - "Name" = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag"
+        } -> null
+      - tags_all        = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "String" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 1 -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_ssm_parameter.app["log_level"] will be destroyed
+  - resource "aws_ssm_parameter" "app" {
+      - arn             = "arn:aws:ssm:us-east-1:982880902163:parameter/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> null
+      - data_type       = "text" -> null
+      - description     = "log_level for bjit-tfassign-ramiza-30254-dev" -> null
+      - id              = "/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> null
+      - name            = "/bjit-tfassign-ramiza-30254-dev-use1/log_level" -> null
+      - tags            = {
+          - "Name" = "/bjit-tfassign-ramiza-30254-dev-use1/log_level"
+        } -> null
+      - tags_all        = {
+          - "Company"     = "bjit"
+          - "CostCenter"  = "training"
+          - "Criticality" = "low"
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Name"        = "/bjit-tfassign-ramiza-30254-dev-use1/log_level"
+          - "NamePrefix"  = "bjit-tfassign-ramiza-30254-dev"
+          - "Owner"       = "Ramiza"
+          - "OwnerId"     = "30254"
+          - "Project"     = "tfassign"
+          - "Region"      = "us-east-1"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "String" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 1 -> null
+        # (2 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 0 to change, 16 to destroy.
+
+Changes to Outputs:
+  - aws_account_id                    = "982880902163" -> null
+  - aws_region                        = "us-east-1" -> null
+  - cloudwatch_log_group_names        = {
+      - app    = "bjit-tfassign-ramiza-30254-dev-app-logs-use1"
+      - worker = "bjit-tfassign-ramiza-30254-dev-worker-logs-use1"
+    } -> null
+  - dynamodb_table_arn                = "arn:aws:dynamodb:us-east-1:982880902163:table/bjit-tfassign-ramiza-30254-dev-config-table-use1" -> null
+  - dynamodb_table_name               = "bjit-tfassign-ramiza-30254-dev-config-table-use1" -> null
+  - enabled_features                  = {
+      - cloudwatch_logs = true
+      - dynamodb        = true
+      - ec2_test        = false
+      - iam_role        = true
+      - lifecycle_rule  = true
+      - prevent_destroy = false
+      - ssm_parameters  = true
+      - versioning      = false
+    } -> null
+  - environment                       = "dev" -> null
+  - iam_policy_arn                    = "arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1" -> null
+  - iam_role_arn                      = "arn:aws:iam::982880902163:role/bjit-tfassign-ramiza-30254-dev-app-role-use1" -> null
+  - iam_role_name                     = "bjit-tfassign-ramiza-30254-dev-app-role-use1" -> null
+  - name_prefix                       = "bjit-tfassign-ramiza-30254-dev" -> null
+  - s3_bucket_arn                     = "arn:aws:s3:::bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+  - s3_bucket_name                    = "bjit-tfassign-ramiza-30254-dev-app-bucket-use1" -> null
+  - s3_lifecycle_rule_id              = "dev-expire-objects" -> null
+  - s3_versioning_status              = "Disabled" -> null
+  - security_group_id                 = "sg-0bdde54ec5fecb5e7" -> null
+  - security_group_ingress_rule_count = 1 -> null
+  - security_group_name               = "bjit-tfassign-ramiza-30254-dev-app-sg-use1" -> null
+  - ssm_parameter_names               = {
+      - app_name     = "/bjit-tfassign-ramiza-30254-dev-use1/app_name"
+      - feature_flag = "/bjit-tfassign-ramiza-30254-dev-use1/feature_flag"
+      - log_level    = "/bjit-tfassign-ramiza-30254-dev-use1/log_level"
+    } -> null
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: yes
+
+aws_iam_role_policy_attachment.app[0]: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-role-use1-20261027050149532500000001]
+aws_ssm_parameter.app["app_name"]: Destroying... [id=/bjit-tfassign-ramiza-30254-dev-use1/app_name]
+aws_ssm_parameter.app["log_level"]: Destroying... [id=/bjit-tfassign-ramiza-30254-dev-use1/log_level]
+aws_ssm_parameter.app["feature_flag"]: Destroying... [id=/bjit-tfassign-ramiza-30254-dev-use1/feature_flag]
+aws_s3_bucket_public_access_block.app: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_ownership_controls.app: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_server_side_encryption_configuration.app: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_lifecycle_configuration.app[0]: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_security_group.app: Destroying... [id=sg-0bdde54ec5fecb5e7]
+aws_s3_bucket_server_side_encryption_configuration.app: Destruction complete after 1s
+aws_ssm_parameter.app["log_level"]: Destruction complete after 1s
+aws_iam_role_policy_attachment.app[0]: Destruction complete after 1s
+aws_iam_policy.app[0]: Destroying... [id=arn:aws:iam::982880902163:policy/bjit-tfassign-ramiza-30254-dev-app-policy-use1]
+aws_iam_role.app[0]: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-role-use1]
+aws_ssm_parameter.app["app_name"]: Destruction complete after 1s
+aws_ssm_parameter.app["feature_flag"]: Destruction complete after 1s
+aws_s3_bucket_lifecycle_configuration.app[0]: Destruction complete after 1s
+aws_s3_bucket_versioning.app: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket_versioning.app: Destruction complete after 0s
+aws_s3_bucket_public_access_block.app: Destruction complete after 2s
+aws_s3_bucket_ownership_controls.app: Destruction complete after 2s
+aws_security_group.app: Destruction complete after 2s
+aws_iam_policy.app[0]: Destruction complete after 1s
+aws_iam_role.app[0]: Destruction complete after 1s
+aws_cloudwatch_log_group.app["worker"]: Destroying... [id=bjit-tfassign-ramiza-30254-dev-worker-logs-use1]
+aws_cloudwatch_log_group.app["app"]: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-logs-use1]
+aws_dynamodb_table.config[0]: Destroying... [id=bjit-tfassign-ramiza-30254-dev-config-table-use1]
+aws_s3_bucket.app[0]: Destroying... [id=bjit-tfassign-ramiza-30254-dev-app-bucket-use1]
+aws_s3_bucket.app[0]: Destruction complete after 1s
+aws_cloudwatch_log_group.app["app"]: Destruction complete after 1s
+aws_cloudwatch_log_group.app["worker"]: Destruction complete after 2s
+aws_dynamodb_table.config[0]: Still destroying... [id=bjit-tfassign-ramiza-30254-dev-config-table-use1, 00m10s elapsed]
+aws_dynamodb_table.config[0]: Destruction complete after 16s
+Releasing state lock. This may take a few moments...
+
+Destroy complete! Resources: 16 destroyed.
+PS C:\Users\BJIT\Downloads\terraform-assignment\terraform-assignment>

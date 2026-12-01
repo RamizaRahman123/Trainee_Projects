@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ramiza-connectme-pod
+  namespace: social-dev
+  labels:
+    environment: dev
+    app: connectme
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.27
+    ports:
+    - containerPort: 8010
+    command: ["sh", "-c", "sed -i 's/ 80;/ 8010;/; s/:80;/:8010;/' /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "250m"
+      limits:
+        memory: "128Mi"
+        cpu: "500m"
+

@@ -1,0 +1,172 @@
+# INGRESS: HTTP router in front of Services (needs an Ingress controller).
+# Routes /api1 and /api2 to separate Deployments, without a hostname restriction.
+# Requires the MicroK8s NGINX controller in namespace ingress, with Pod label
+# name=nginx-ingress-microk8s and IngressClass public.
+# Creates the demo namespace, two Deployments, two backend Services, the Ingress,
+# and a NodePort Service exposing the existing controller on port 30095.
+# Apply WITHOUT -n because the resources below use two different namespaces:
+#   kubectl apply -f .\16-ingress.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: manifest-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api1
+  namespace: manifest-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api1
+  template:
+    metadata:
+      labels:
+        app: api1
+    spec:
+      containers:
+      - name: api1
+        image: busybox:1.36
+        command:
+        - sh
+        - -ec
+        - |
+          mkdir -p /www
+          printf 'Hello from API 1! Pod: %s\n' "$(hostname)" > /www/api1
+          exec httpd -f -p 80 -h /www
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /api1
+            port: 80
+        resources:
+          requests: { cpu: 25m, memory: 32Mi }
+          limits: { cpu: 100m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api1
+  namespace: manifest-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: api1
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api2
+  namespace: manifest-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api2
+  template:
+    metadata:
+      labels:
+        app: api2
+    spec:
+      containers:
+      - name: api2
+        image: busybox:1.36
+        command:
+        - sh
+        - -ec
+        - |
+          mkdir -p /www
+          printf 'Hello from API 2! Pod: %s\n' "$(hostname)" > /www/api2
+          exec httpd -f -p 80 -h /www
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /api2
+            port: 80
+        resources:
+          requests: { cpu: 25m, memory: 32Mi }
+          limits: { cpu: 100m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api2
+  namespace: manifest-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: api2
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: manifest-demo
+  labels:
+    app: web
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: public
+  rules:
+  - http:
+      paths:
+      - path: /api1
+        pathType: Prefix
+        backend:
+          service:
+            name: api1
+            port:
+              number: 80
+      - path: /api2
+        pathType: Prefix
+        backend:
+          service:
+            name: api2
+            port:
+              number: 80
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingress-nodeport
+  namespace: ingress
+spec:
+  type: NodePort
+  selector:
+    name: nginx-ingress-microk8s
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+    nodePort: 30095
+
+# Wait for the backends, then verify that the Service selects the controller:
+#   kubectl -n manifest-demo rollout status deployment/api1
+#   kubectl -n manifest-demo rollout status deployment/api2
+#   kubectl -n ingress get pods --show-labels
+#   kubectl -n ingress get endpointslices -l kubernetes.io/service-name=ingress-nodeport
+# Try from this workstation (replace NODE_IP with the reachable node IP):
+#   curl.exe http://NODE_IP:30095/api1
+#   curl.exe http://NODE_IP:30095/api2
+# Expected: "Hello from API 1!" and "Hello from API 2!", with different Pod names.
+# No custom Host header or hosts-file entry is required.
+# Only /api1 and /api2 have demo content; / returns 404 for this Ingress.
+# If the controller's host port 80 is reachable, it still works:
+#   curl.exe http://NODE_IP:80/api1
+# This manifest includes a shared namespace: do NOT delete it with delete -f.
+# To remove only this demo (without deleting other lab workloads):
+#   kubectl -n manifest-demo delete deployment,service api1 api2
+#   kubectl -n manifest-demo delete ingress web
+#   kubectl -n ingress delete service ingress-nodeport

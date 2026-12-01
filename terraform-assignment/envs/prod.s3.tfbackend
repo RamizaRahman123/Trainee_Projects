@@ -1,0 +1,7 @@
+# Partial backend config for prod. Used with:
+#   terraform init -reconfigure -backend-config=envs/prod.s3.tfbackend
+bucket       = "bjit-tfassign-ramiza-30254-tfstate-use1"
+key          = "tfassign/prod/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

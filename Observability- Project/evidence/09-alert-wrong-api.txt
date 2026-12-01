@@ -1,0 +1,119 @@
+
+== WRONG API: POST http://127.0.0.1:8000/api/order (typo, should be /api/orders) every 2s (2026-11-17T20:14:15Z) ==
+    POST /api/order -> 404
+  waiting up to 300s for rule 'OrderApiWrongEndpoint' -> firing and a new e-mail ("FIRING] OrderApiWrongEndpoint")
+  t+  0s  rule=inactive   mails(FIRING] OrderApiWrongEndpoint)=0
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+  t+ 15s  rule=inactive   mails(FIRING] OrderApiWrongEndpoint)=0
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+  t+ 30s  rule=pending    mails(FIRING] OrderApiWrongEndpoint)=0
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+  t+ 46s  rule=pending    mails(FIRING] OrderApiWrongEndpoint)=0
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+  t+ 61s  rule=firing     mails(FIRING] OrderApiWrongEndpoint)=0
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+    POST /api/order -> 404
+  t+ 76s  rule=firing     mails(FIRING] OrderApiWrongEndpoint)=1
+
+== Latest e-mail in test inbox (http://127.0.0.1:8025) ==
+  Date   : 2026-11-17T20:15:16.69Z
+  From   : grafana-alerts@observability.local
+  To     : oncall@observability.local
+  Subject: [FIRING] OrderApiWrongEndpoint (1 alert)
+  Snippet: 1 firing alert instance 📁 Grouped by alertname=OrderApiWrongEndpoint 🔥 1 firing instances Firing OrderApiWrongEndpoint View alert Summary 20.57 wrong Order API call(s) in the last minute (HTTP 4...
+
+== CORRECTED API: POST http://127.0.0.1:8000/api/orders every 2s (2026-11-17T20:15:31Z) ==
+    POST /api/orders -> 201
+  waiting up to 300s for rule 'OrderApiWrongEndpoint' -> inactive and a new e-mail ("RESOLVED] OrderApiWrongEndpoint")
+  t+  0s  rule=firing     mails(RESOLVED] OrderApiWrongEndpoint)=0
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+  t+ 15s  rule=firing     mails(RESOLVED] OrderApiWrongEndpoint)=0
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+  t+ 30s  rule=firing     mails(RESOLVED] OrderApiWrongEndpoint)=0
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+  t+ 45s  rule=firing     mails(RESOLVED] OrderApiWrongEndpoint)=0
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+  t+ 60s  rule=firing     mails(RESOLVED] OrderApiWrongEndpoint)=0
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+    POST /api/orders -> 201
+  t+ 75s  rule=inactive   mails(RESOLVED] OrderApiWrongEndpoint)=1
+
+== Latest e-mail in test inbox (http://127.0.0.1:8025) ==
+  Date   : 2026-11-17T20:16:46.691Z
+  From   : grafana-alerts@observability.local
+  To     : oncall@observability.local
+  Subject: [RESOLVED] OrderApiWrongEndpoint (1 alert)
+  Snippet: 1 resolved alert instance 📁 Grouped by alertname=OrderApiWrongEndpoint ✅ 1 resolved instances Resolved OrderApiWrongEndpoint View alert Summary 0 wrong Order API call(s) in the last minute (HTTP ...
+
+== Alert state history (Grafana annotations) ==
+  2026-11-17 19:03:30Z  OrderApiTargetDown           Normal -> Pending
+  2026-11-17 19:04:30Z  OrderApiTargetDown          Pending -> Alerting
+  2026-11-17 19:05:30Z  OrderApiTargetDown         Alerting -> Normal
+  2026-11-17 19:09:30Z  OrderApiHighErrorRate        Normal -> Pending
+  2026-11-17 19:11:30Z  OrderApiHighErrorRate       Pending -> Alerting
+  2026-11-17 19:14:30Z  OrderApiHighErrorRate      Alerting -> Normal
+  2026-11-17 20:14:30Z  OrderApiWrongEndpoint        Normal -> Pending
+  2026-11-17 20:15:00Z  OrderApiWrongEndpoint       Pending -> Alerting
+  2026-11-17 20:16:30Z  OrderApiWrongEndpoint      Alerting -> Normal

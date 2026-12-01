@@ -1,0 +1,132 @@
+# Log-producing workload: an "order worker" that places real orders against the
+# Order API and logs what happens.
+#   * normal events (INFO)                -> stdout
+#   * rejected/invalid orders (WARNING)   -> stderr
+#   * failed orders / API outages (ERROR) -> stderr   <- intentional error scenario
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-worker-script
+  namespace: order-workload
+data:
+  worker.py: |
+    import json, os, random, sys, time, urllib.error, urllib.request
+    from datetime import datetime, timezone
+
+    API = os.environ.get("ORDER_API_URL", "http://order-api:8000").rstrip("/")
+    INTERVAL = float(os.environ.get("INTERVAL_SECONDS", "3"))
+    INVALID_EVERY = int(os.environ.get("INVALID_EVERY", "15"))
+    FAIL_EVERY = int(os.environ.get("FAIL_EVERY", "50"))
+    POD = os.environ.get("POD_NAME", "unknown")
+    ITEMS = {"books": ["novel", "cookbook", "atlas"],
+             "electronics": ["headphones", "charger", "keyboard"],
+             "grocery": ["coffee", "tea", "rice"],
+             "clothing": ["t-shirt", "jacket", "socks"]}
+
+    def log(level, msg, **kv):
+        ts = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+        fields = " ".join(f"{k}={v}" for k, v in kv.items())
+        line = f'ts={ts} level={level} component=order-worker pod={POD} msg="{msg}" {fields}'.rstrip()
+        stream = sys.stdout if level in ("DEBUG", "INFO") else sys.stderr
+        print(line, file=stream, flush=True)
+
+    def call(method, path, body=None, headers=None):
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(API + path, data=data, method=method,
+                                     headers={"Content-Type": "application/json", **(headers or {})})
+        start = time.monotonic()
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, json.loads(r.read() or b"{}"), time.monotonic() - start
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read() or b"{}"), time.monotonic() - start
+
+    log("INFO", "worker starting", api=API, interval_s=INTERVAL)
+    i = 0
+    while True:
+        i += 1
+        category = random.choice(list(ITEMS))
+        order = {"item": random.choice(ITEMS[category]), "category": category,
+                 "quantity": random.randint(1, 5), "price": round(random.uniform(2, 120), 2)}
+        headers = {"X-Request-ID": f"{POD[-5:]}-{i}"}
+        scenario = "normal"
+        if FAIL_EVERY and i % FAIL_EVERY == 0:
+            scenario, headers["X-Simulate-Failure"] = "simulated_failure", "true"
+        elif INVALID_EVERY and i % INVALID_EVERY == 0:
+            scenario, order["quantity"] = "invalid_payload", 0
+        try:
+            status, body, dur = call("POST", "/api/orders", order, headers)
+            ms = f"{dur * 1000:.1f}"
+            if status == 201:
+                log("INFO", "order placed", order_id=body.get("id"), category=category,
+                    quantity=order["quantity"], status=status, duration_ms=ms)
+            elif status < 500:
+                log("WARNING", "order rejected by API", scenario=scenario, status=status,
+                    error=json.dumps(body.get("details", body.get("error"))), duration_ms=ms)
+            else:
+                log("ERROR", "order failed: API returned server error", scenario=scenario,
+                    status=status, error=json.dumps(body.get("error")), duration_ms=ms)
+            if i % 10 == 0:
+                status, body, _ = call("GET", "/api/orders")
+                log("INFO", "inventory sync complete", recent_orders=body.get("count"), status=status)
+        except Exception as exc:  # API down / network problem
+            log("ERROR", "order API unreachable", error_type=type(exc).__name__,
+                error=json.dumps(str(exc)))
+        time.sleep(INTERVAL * random.uniform(0.7, 1.3))
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-worker
+  namespace: order-workload
+  labels:
+    app: order-worker
+    app.kubernetes.io/name: order-worker
+    app.kubernetes.io/part-of: observability-assessment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: order-worker
+  template:
+    metadata:
+      labels:
+        app: order-worker
+        app.kubernetes.io/name: order-worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: worker
+          image: python:3.12-alpine
+          command: ["python", "-u", "/opt/worker/worker.py"]
+          env:
+            - name: ORDER_API_URL
+              value: http://order-api.order-workload.svc.cluster.local:8000
+            - name: INTERVAL_SECONDS
+              value: "3"
+            - name: INVALID_EVERY
+              value: "15"
+            - name: FAIL_EVERY
+              value: "50"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: { fieldPath: metadata.name }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 96Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: script
+              mountPath: /opt/worker
+              readOnly: true
+      volumes:
+        - name: script
+          configMap:
+            name: order-worker-script

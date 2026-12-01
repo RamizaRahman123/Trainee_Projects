@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ramiza-connectme-db-secret
+  namespace: social-dev
+  labels:
+    app: connectme
+    tier: db
+type: Opaque
+stringData:
+  POSTGRES_USER: connectme
+  POSTGRES_PASSWORD: Connectme123
+  POSTGRES_DB: connectmedb
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ramiza-connectme-db
+  namespace: social-dev
+  labels:
+    app: connectme
+    tier: db
+spec:
+  selector:
+    matchLabels:
+      app: connectme
+      tier: db
+  serviceName: "ramiza-connectme-db-headless"
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: connectme
+        tier: db
+        environment: dev
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+      - name: postgres
+        image: postgres:16
+        ports:
+        - containerPort: 5432
+          name: postgres
+        envFrom:
+        - secretRef:
+            name: ramiza-connectme-db-secret
+        env:
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: connectme-data
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: connectme-data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: "microk8s-hostpath"
+      resources:
+        requests:
+          storage: 1Gi

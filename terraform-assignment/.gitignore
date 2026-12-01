@@ -1,0 +1,43 @@
+# Terraform working directory and plugins
+.terraform/
+
+# State files and backups (never commit state)
+*.tfstate
+*.tfstate.*
+*.tflock
+
+# Plan files
+*.tfplan
+tfplan
+*.plan
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Local override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config
+.terraformrc
+terraform.rc
+
+# Credentials - never commit
+.aws/
+*.pem
+*.key
+.env
+credentials
+credentials.csv
+*accessKeys*.csv
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# NOTE: .terraform.lock.hcl is intentionally committed (provider version pinning)
